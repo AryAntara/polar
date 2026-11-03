@@ -1,0 +1,40 @@
+2026-11-03T02:26:16.802974Z  INFO a_basic: Database was initiated!
+2026-11-03T02:26:16.803328Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T02:26:32.149909Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password123" }
+2026-11-03T02:27:26.834660Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password123" }
+2026-11-03T02:27:29.461135Z  INFO a_basic: Database was initiated!
+2026-11-03T02:27:29.461351Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T02:27:32.393064Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password123" }
+2026-11-03T02:34:17.587890Z  INFO a_basic: Database was initiated!
+2026-11-03T02:34:17.588141Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T02:34:19.182976Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password123" }
+2026-11-03T02:43:00.969416Z  INFO a_basic: Database was initiated!
+2026-11-03T02:43:00.969662Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T02:43:02.173121Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password123" }
+2026-11-03T02:43:02.173157Z  INFO a_basic::modules::user::queries: INSERT INTO users (nyoman,Komang Sutama,something@gmail.com)
+2026-11-03T02:56:10.216329Z  INFO a_basic: Database was initiated!
+2026-11-03T02:56:10.216565Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T02:56:26.036288Z TRACE axum::rejection: rejecting request status=415 body="Expected request with `Content-Type: application/json`" rejection_type="axum::extract::rejection::MissingJsonContentType"
+2026-11-03T02:56:32.991821Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password123" }
+2026-11-03T02:56:32.991865Z  INFO a_basic::modules::user::queries: INSERT INTO users (nyoman,Komang Sutama,something@gmail.com)
+2026-11-03T02:59:55.578947Z  INFO a_basic: Database was initiated!
+2026-11-03T02:59:55.579213Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T03:00:29.813636Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password1234" }
+2026-11-03T03:00:29.813716Z  INFO a_basic::modules::user::queries: INSERT INTO users (nyoman,Komang Sutama,something@gmail.com)
+2026-11-03T03:26:26.463961Z  INFO a_basic: Database was initiated!
+2026-11-03T03:26:26.464228Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T03:26:28.737301Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password1234" }
+2026-11-03T03:26:29.066158Z ERROR a_basic::http::error: Database operation failed error=Database(MySqlDatabaseError { code: Some("42S22"), number: 1054, message: "Unknown column 'name' in 'INSERT INTO'" })
+2026-11-03T03:27:51.325550Z  INFO a_basic: Database was initiated!
+2026-11-03T03:27:51.325808Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T03:28:24.118156Z  INFO a_basic: Database was initiated!
+2026-11-03T03:28:24.118969Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T03:28:48.800528Z  INFO a_basic: Database was initiated!
+2026-11-03T03:28:48.800749Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T03:28:57.833904Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password1234" }
+2026-11-03T03:31:54.782966Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password1234" }
+2026-11-03T03:31:55.105104Z ERROR a_basic::http::error: Database operation failed error=Database(MySqlDatabaseError { code: Some("23000"), number: 1062, message: "Duplicate entry 'nyoman' for key 'username'" })
+2026-11-03T03:45:36.559307Z  INFO a_basic: Database was initiated!
+2026-11-03T03:45:36.559540Z  INFO a_basic: Server running on 127.0.0.1:8000
+2026-11-03T03:45:37.830473Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password1234" }
+2026-11-03T03:48:05.479345Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman2", name: "Komang Sutama", email: "something@gmail.com2", password: "password1234", confirm_password: "password1234" }
