@@ -1,6 +1,6 @@
 use sqlx::migrate::MigrateError;
 use sqlx::mysql::MySqlPoolOptions;
-use sqlx::{Error, MySqlPool};
+use sqlx::MySqlPool;
 use std::time::Duration;
 
 pub async fn init_pool(database_url: &str) -> Result<MySqlPool, sqlx::Error> {

@@ -1,4 +1,4 @@
-use axum::{Router, extract::State, routing::get};
+use axum::{Router, routing::get};
 
 use crate::{
     config::{db, env::Config, logger},

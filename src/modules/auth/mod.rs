@@ -3,7 +3,6 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
-use sqlx::MySqlPool;
 
 use crate::{http::res::ApiResponse, state::AppState};
 

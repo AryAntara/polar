@@ -1,16 +1,13 @@
-use std::collections::HashMap;
 
 use crate::http::HttpResult;
-use crate::http::error::AppError;
 use crate::http::extractor::ValidJson;
 use crate::http::res::ApiResponse;
 use crate::modules::auth::service::register_user;
 use crate::{
-    modules::auth::dto::{RegisterRequest, RegisterResponse}, // Sesuaikan nama DTO milikmu
+    modules::auth::dto::{RegisterRequest, RegisterResponse},
     state::AppState,
 };
-use axum::Error;
-use axum::{Json, extract::State, http::StatusCode};
+use axum::extract::State;
 
 pub async fn register(
     State(state): State<AppState>,

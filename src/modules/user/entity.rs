@@ -1,4 +1,3 @@
-use serde::Serialize;
 use sqlx::FromRow;
 
 use crate::modules::auth::dto::RegisterResponse;

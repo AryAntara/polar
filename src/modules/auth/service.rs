@@ -3,7 +3,7 @@ use sqlx::{MySql, Pool};
 use crate::{
     http::error::AppError,
     modules::{
-        auth::{input::RegisterInput, queries},
+        auth::input::RegisterInput,
         user::{self, entity::User},
     },
 };

@@ -1,5 +1,4 @@
 use sqlx::{MySql, Pool, QueryBuilder};
-use std::collections::HashMap;
 
 pub async fn find_taken(
     db: &Pool<MySql>,

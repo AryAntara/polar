@@ -38,3 +38,5 @@
 2026-11-03T03:45:36.559540Z  INFO a_basic: Server running on 127.0.0.1:8000
 2026-11-03T03:45:37.830473Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman", name: "Komang Sutama", email: "something@gmail.com", password: "password1234", confirm_password: "password1234" }
 2026-11-03T03:48:05.479345Z  INFO a_basic::modules::auth::handlers::register: RegisterRequest { username: "nyoman2", name: "Komang Sutama", email: "something@gmail.com2", password: "password1234", confirm_password: "password1234" }
+2026-11-03T03:51:10.416978Z  INFO a_basic: Database was initiated!
+2026-11-03T03:51:10.417210Z  INFO a_basic: Server running on 127.0.0.1:8000
