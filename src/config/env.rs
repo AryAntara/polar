@@ -11,9 +11,10 @@ pub struct Config {
     pub db_url: String,
     pub host: String,
     pub port: i16,
-    pub jwt_secret: String,
-    pub jwt_ttl: u64,
-    pub jwt_refresh_ttl: u64,
+    /// Session lifetime, refreshed on activity.
+    pub session_ttl_secs: u64,
+    /// Set to true when the app is served over HTTPS.
+    pub session_secure: bool,
 }
 
 #[derive(Debug)]
@@ -38,9 +39,8 @@ impl Config {
             db_url: require("DB_URL")?,
             host: optional("HOST", "localhost".to_string()),
             port: parse_or("PORT", 8000)?,
-            jwt_secret: require("JWT_SECRET")?,
-            jwt_ttl: parse("JWT_ACCESS_TTL_SECS")?,
-            jwt_refresh_ttl: parse("JWT_REFRESH_TTL_SECS")?,
+            session_ttl_secs: parse_or("SESSION_TTL_SECS", 60 * 60 * 24 * 14)?,
+            session_secure: parse_or("SESSION_SECURE", false)?,
         })
     }
 }
@@ -50,18 +50,6 @@ fn require(key: &'static str) -> Result<String, ConfigError> {
 }
 fn optional(key: &'static str, default: String) -> String {
     env::var(key).unwrap_or(default)
-}
-fn parse<T>(key: &'static str) -> Result<T, ConfigError>
-where
-    T: FromStr,
-    T::Err: fmt::Display,
-{
-    require(key)?
-        .parse()
-        .map_err(|e: T::Err| ConfigError::Invalid {
-            key,
-            reason: e.to_string(),
-        })
 }
 fn parse_or<T>(key: &'static str, default: T) -> Result<T, ConfigError>
 where

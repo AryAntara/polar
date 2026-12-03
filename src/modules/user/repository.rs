@@ -30,6 +30,10 @@ impl UserRepository {
         }
     }
 
+    pub async fn find_by_id(&self, id: i64) -> Result<Option<User>, Error> {
+        self.base.find_by(UserField::Id, id).await
+    }
+
     pub async fn create(
         &self,
         username: String,

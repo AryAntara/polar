@@ -3,7 +3,6 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use axum_extra::extract::CookieJar;
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -21,24 +20,6 @@ impl<T: Serialize> ApiResponse<T> {
     pub fn success(data: T, message: impl Into<String>) -> (StatusCode, Json<Self>) {
         (
             StatusCode::OK,
-            Json(Self {
-                success: true,
-                message: message.into(),
-                data: Some(data),
-                status: StatusCode::OK,
-            }),
-        )
-    }
-
-    /// Send message with given serialized data
-    pub fn success_with_cookie(
-        jar: CookieJar,
-        data: T,
-        message: impl Into<String>,
-    ) -> (StatusCode, CookieJar, Json<Self>) {
-        (
-            StatusCode::OK,
-            jar,
             Json(Self {
                 success: true,
                 message: message.into(),
@@ -75,7 +56,6 @@ impl<T: Serialize> ApiResponse<T> {
     }
 }
 
-//
 impl<T: Serialize> IntoResponse for ApiResponse<T> {
     fn into_response(self) -> Response {
         let status = self.status;

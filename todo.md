@@ -5,17 +5,20 @@ Ordered by impact. Keep each change small and verify the behavior it affects.
 ## P0 — Make the current flow reliable
 
 - [x] Remove the database URL `print!` from `src/config/db.rs`. Keep credentials out of process output.
-- [x] Align the refresh cookie path with `/api/v1/auth` and use the same path when clearing it.
-- [ ] Complete the refresh token lifecycle: validate the stored hash and expiry, rotate tokens on refresh, revoke them on logout, and remove expired rows. `login` currently inserts tokens that cannot be used.
-- [x] Fix the login response contract: `expires_in` is now the TTL in seconds.
-- [x] Align `svelte/src/lib/api/auth.ts` with the backend register/login contract and remove the `/auth/me` call.
+- [x] Replace JWT auth with `tower-sessions` + `axum-login`.
+- [x] Add `login`, `logout`, and `me` endpoints backed by the session.
+- [x] Align `svelte/src/lib/api/auth.ts` with the session auth contract.
+- [ ] Add rate limiting to login and register.
+- [ ] Add CSRF protection if the frontend and API are served from different sites.
+- [ ] Run integration tests against a real MySQL database for session login/logout/me.
 
 ## P1 — Improve maintainability
 
 - [x] Break the `user → auth` dependency: conversions now live in the auth module.
 - [ ] Handle duplicate registration at the database constraint too. Two simultaneous requests can pass `is_taken`; map the unique constraint error to a validation response.
-- [ ] Add focused integration tests for register, login success and failure, refresh rotation, and cookie attributes. Unit tests cover JWT and password helpers only.
-- [ ] Stop tracking `.env` and generated `logs/` files. `.gitignore` and `.env.example` are ready, but `.env` is still tracked; run `git rm --cached .env` after checking for committed credentials.
+- [ ] Add integration tests for register, login success and failure, and session cookie attributes.
+- [x] Stop tracking `.env` and generated `logs/` files.
+- [ ] Remove the unused `refresh_tokens` table and migration once no longer needed.
 
 ## P2 — Simplify the boilerplate
 

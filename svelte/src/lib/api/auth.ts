@@ -24,7 +24,7 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
 	const res = await fetch(`${API_URL}${path}`, {
-		credentials: 'include', // send the HttpOnly refresh cookie
+		credentials: 'include', // send the session cookie
 		headers: { 'Content-Type': 'application/json' },
 		...init
 	});
@@ -48,15 +48,12 @@ export type LoginBody = {
 	password: string;
 };
 
-export type LoginData = {
-	access_token: string;
-	token_type: 'Bearer';
-	expires_in: number;
-	user: User;
-};
-
 export const register = (body: RegisterBody) =>
 	request<User>('/auth/register', { method: 'POST', body: JSON.stringify(body) });
 
 export const login = (body: LoginBody) =>
-	request<LoginData>('/auth/login', { method: 'POST', body: JSON.stringify(body) });
+	request<User>('/auth/login', { method: 'POST', body: JSON.stringify(body) });
+
+export const logout = () => request<null>('/auth/logout', { method: 'POST' });
+
+export const me = () => request<User>('/auth/me');

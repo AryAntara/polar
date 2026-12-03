@@ -13,8 +13,8 @@ pub enum AppError {
     #[error("{0}")]
     BadRequest(String, Option<HashMap<String, String>>),
 
-    #[error("Unauthorized access")]
-    Unauthorized,
+    #[error("{0}")]
+    Unauthorized(String),
 
     #[error("Forbidden access")]
     Forbidden,
@@ -33,11 +33,7 @@ impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let (status, message, errors) = match &self {
             AppError::BadRequest(msg, errors) => (StatusCode::BAD_REQUEST, msg.clone(), errors),
-            AppError::Unauthorized => (
-                StatusCode::UNAUTHORIZED,
-                "Unauthorized access".to_string(),
-                &None,
-            ),
+            AppError::Unauthorized(message) => (StatusCode::UNAUTHORIZED, message.clone(), &None),
             AppError::Forbidden => (StatusCode::FORBIDDEN, "Forbidden access".to_string(), &None),
             AppError::NotFound => (
                 StatusCode::NOT_FOUND,
@@ -76,6 +72,6 @@ impl IntoResponse for AppError {
 
 impl AppError {
     pub fn invalid_cred() -> Self {
-        Self::BadRequest("Invalid username or password".to_string(), None)
+        Self::Unauthorized("Invalid username or password".to_string())
     }
 }

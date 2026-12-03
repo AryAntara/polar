@@ -29,7 +29,7 @@ pub struct LoginRequest {
     pub password: String,
 }
 
-/// Public user fields returned by register and login.
+/// Public user fields returned by the auth endpoints.
 #[derive(Serialize)]
 pub struct UserResponse {
     pub username: String,
@@ -45,18 +45,4 @@ impl From<User> for UserResponse {
             email: user.email,
         }
     }
-}
-
-#[derive(Serialize)]
-pub enum LoginTokenType {
-    Bearer,
-}
-
-#[derive(Serialize)]
-pub struct LoginResponse {
-    pub access_token: String,
-    pub token_type: LoginTokenType,
-    /// Access token lifetime in seconds.
-    pub expires_in: u64,
-    pub user: UserResponse,
 }

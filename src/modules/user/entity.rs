@@ -1,7 +1,7 @@
 use macros::Table;
 use sqlx::FromRow;
 
-#[derive(FromRow, Table)]
+#[derive(FromRow, Table, Debug, Clone)]
 #[table(name = "users")]
 pub struct User {
     pub id: i64,

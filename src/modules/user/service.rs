@@ -19,6 +19,21 @@ pub struct UserService {
     user_repository: Arc<UserRepository>,
 }
 
+impl UserService {
+    pub fn new(db: MySqlPool) -> Self {
+        let user_repository = Arc::new(UserRepository::boot(db.clone()));
+
+        Self {
+            db,
+            user_repository,
+        }
+    }
+
+    pub async fn find_by_id(&self, id: i64) -> Result<Option<User>, AppError> {
+        Ok(self.user_repository.find_by_id(id).await?)
+    }
+}
+
 impl UserServiceContract for UserService {
     async fn create(&self, input: CreateInput) -> Result<User, AppError> {
         let taken = self
@@ -62,11 +77,6 @@ impl ServiceContract for UserService {
     type Deps = ();
 
     fn boot(state: AppState, _: ()) -> Self {
-        let user_repository = Arc::new(UserRepository::boot(state.db.clone()));
-
-        Self {
-            db: state.db,
-            user_repository,
-        }
+        Self::new(state.db)
     }
 }

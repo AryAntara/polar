@@ -7,24 +7,21 @@ edition = "2024"
 macros = { path = "macros" }
 argon2 = "0.6.0"
 axum = { version = "0.8.9", features = ["macros"] }
+axum-login = "0.19.0"
 chrono = { version = "0.4.45", features = ["serde"] }
 dotenvy = "0.15.7"
-jsonwebtoken = { version = "11.1.0", features = ["rust_crypto"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sqlx = { version = "0.9.0", features = ["runtime-tokio", "tls-native-tls", "mysql", "macros", "chrono"] }
 thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["full"] }
 tower-http = { version = "0.7.1", features = ["trace", "cors"] }
+tower-sessions = "0.15.0"
+tower-sessions-sqlx-store = { version = "0.16.0", features = ["mysql"] }
 tracing = "0.1.44"
 tracing-appender = "0.2.5"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
 validator = { version = "0.21.0", features = ["derive"] }
-rand = "0.8"
-sha2 = "0.10"
-hex = "0.4"
-base64 = "0.22"
-axum-extra = { version = "0.12.6", features = ["cookie"] }
 time = "0.3.55"
 uuid = { version = "1.29.3", features = ["v4"] }
 

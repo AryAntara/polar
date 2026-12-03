@@ -1,6 +1,6 @@
 # a-basic
 
-Small Axum + MySQL + JWT API with a SvelteKit frontend in `svelte/`.
+Small Axum + MySQL API with session authentication and a SvelteKit frontend in `svelte/`.
 
 The goal of this repository is to stay easy to follow: one feature per module, a thin HTTP layer, and plain SQL in repositories.
 
@@ -16,7 +16,7 @@ The goal of this repository is to stay easy to follow: one feature per module, a
 cp .env.example .env
 ```
 
-Fill in `DB_URL` and `JWT_SECRET`, then create the database:
+Fill in `DB_URL`, then create the database:
 
 ```sql
 CREATE DATABASE a_basic CHARACTER SET utf8mb4;
@@ -26,7 +26,7 @@ CREATE DATABASE a_basic CHARACTER SET utf8mb4;
 cargo run
 ```
 
-Migrations in `migrations/` run automatically on startup. The server listens on `HOST:PORT` from `.env` (default `localhost:8000`).
+Migrations in `migrations/` run automatically on startup. The session table is created in the same database on first boot. The server listens on `HOST:PORT` from `.env` (default `localhost:8000`).
 
 ## Environment
 
@@ -35,13 +35,22 @@ Migrations in `migrations/` run automatically on startup. The server listens on 
 | `DB_URL` | yes | — | MySQL connection URL |
 | `HOST` | no | `localhost` | Bind host |
 | `PORT` | no | `8000` | Bind port |
-| `JWT_SECRET` | yes | — | Access token signing secret |
-| `JWT_ACCESS_TTL_SECS` | yes | — | Access token lifetime in seconds |
-| `JWT_REFRESH_TTL_SECS` | yes | — | Refresh token lifetime in seconds |
+| `SESSION_TTL_SECS` | no | `1209600` | Session lifetime; refreshed on activity |
+| `SESSION_SECURE` | no | `false` | Set `true` when served over HTTPS |
 
-`JWT_ACCESS_TTL_SECS` and `JWT_REFRESH_TTL_SECS` must be set because they are parsed as required numbers.
+## Authentication
 
-## Endpoints
+Login sets an HTTP-only session cookie named `session`. The cookie is backed by the `sessions` table in the application database via `tower-sessions`, and `axum-login` stores the authenticated user in it.
+
+Auth endpoints:
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/health` | Health check, returns plain `OK` |
+| `POST` | `/api/v1/auth/register` | Register a user and start a session |
+| `POST` | `/api/v1/auth/login` | Log in and start a session |
+| `POST` | `/api/v1/auth/logout` | Destroy the current session |
+| `GET` | `/api/v1/auth/me` | Return the current user |
 
 All API responses use this envelope:
 
@@ -53,42 +62,32 @@ All API responses use this envelope:
 }
 ```
 
-Errors use the same shape with `success: false`, `data: null`, and an optional `errors` object for field validation.
-
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/health` | Health check, returns plain `OK` |
-| `POST` | `/api/v1/auth/register` | Register a user |
-| `POST` | `/api/v1/auth/login` | Log in; returns an access token and sets the refresh cookie |
-
-Login response `data`:
+User data returned by the auth endpoints:
 
 ```json
 {
-  "access_token": "…",
-  "token_type": "Bearer",
-  "expires_in": 3600,
-  "user": { "username": "…", "name": "…", "email": "…" }
+  "username": "…",
+  "name": "…",
+  "email": "…"
 }
 ```
 
-`expires_in` is a lifetime in seconds, not a timestamp. The refresh token is stored in an HTTP-only `REFRESH_TOKEN` cookie scoped to `/api/v1/auth`.
+Errors use the same shape with `success: false`, `data: null`, and an optional `errors` object for field validation.
 
 ## Project structure
 
 ```text
 src/
-  main.rs              startup: config, DB, migrations, queue, router
+  main.rs              startup: config, DB, sessions, queue, router
   config/              env parsing, DB pool, logging
   modules/
-    auth/              register/login: DTOs, service, repository, handlers
+    auth/              session backend, login/register/logout/me, DTOs
     user/              user entity, service, repository
   shared/              service/repository contracts + generic table repository
   queues/              one file per background job
   util/
-    http/              response envelope, errors, JSON validation, cookies, CORS
+    http/              response envelope, errors, JSON validation, CORS
     queue/             queue client, worker loop, handler registry
-    jwt.rs             access token + refresh token helpers
     password.rs        Argon2 hashing
 macros/                #[derive(Table)] table metadata
 migrations/            SQL migrations, run on startup
@@ -101,11 +100,12 @@ svelte/                SvelteKit frontend
 handler -> service -> repository -> MySQL
    |          |            |
    |          |            +-- plain SQL
-   |          +-- business rules (hashing, tokens, queue jobs)
+   |          +-- business rules (hashing, queue jobs)
    +-- parse/validate JSON, map errors to HTTP
 ```
 
 - `ValidJson<T>` parses the body and runs `validator`.
+- `AuthSession<AuthBackend>` extracts and verifies the current session user.
 - Services implement a contract trait from `contract/service.rs`.
 - Repositories implement `RepositoryContract` and hold the SQL.
 - `AppError` converts errors to the JSON error envelope.
@@ -153,10 +153,10 @@ cargo check
 cargo test
 ```
 
-`cargo test` covers JWT round-trips, refresh token hashing, and password hashing. Add tests next to the code they cover with `#[cfg(test)]`.
+`cargo test` covers password hashing. Add tests next to the code they cover with `#[cfg(test)]`.
 
 ## Current gaps
 
-- Refresh and logout endpoints are not implemented yet; the refresh cookie is issued but unused.
+- Login and register are not rate limited yet.
 - Duplicate registration is checked in the service; a simultaneous request can still hit the database unique constraint.
 - The frontend is still catching up with the backend contract.
