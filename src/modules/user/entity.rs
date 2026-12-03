@@ -1,21 +1,12 @@
+use macros::Table;
 use sqlx::FromRow;
 
-use crate::modules::auth::dto::RegisterResponse;
-
-#[derive(FromRow)]
+#[derive(FromRow, Table)]
+#[table(name = "users")]
 pub struct User {
+    pub id: i64,
     pub username: String,
     pub name: String,
     pub email: String,
     pub password_hash: String,
-}
-
-impl From<User> for RegisterResponse {
-    fn from(u: User) -> Self {
-        Self {
-            username: u.username,
-            email: u.email,
-            name: u.name,
-        }
-    }
 }

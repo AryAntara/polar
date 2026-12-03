@@ -1,0 +1,62 @@
+const API_URL = 'http://localhost:8000/api/v1';
+
+export type User = {
+	username: string;
+	name: string;
+	email: string;
+};
+
+type ApiResponse<T> = {
+	success: boolean;
+	message: string;
+	data: T | null;
+	errors?: Record<string, string> | null;
+};
+
+export class ApiError extends Error {
+	constructor(
+		public status: number,
+		message: string
+	) {
+		super(message);
+	}
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+	const res = await fetch(`${API_URL}${path}`, {
+		credentials: 'include', // send the HttpOnly refresh cookie
+		headers: { 'Content-Type': 'application/json' },
+		...init
+	});
+	const body = (await res.json().catch(() => null)) as ApiResponse<T> | null;
+	if (!res.ok || !body?.success) {
+		throw new ApiError(res.status, body?.message ?? 'Terjadi kesalahan');
+	}
+	return body.data as T;
+}
+
+export type RegisterBody = {
+	username: string;
+	name: string;
+	email: string;
+	password: string;
+	confirm_password: string;
+};
+
+export type LoginBody = {
+	username: string;
+	password: string;
+};
+
+export type LoginData = {
+	access_token: string;
+	token_type: 'Bearer';
+	expires_in: number;
+	user: User;
+};
+
+export const register = (body: RegisterBody) =>
+	request<User>('/auth/register', { method: 'POST', body: JSON.stringify(body) });
+
+export const login = (body: LoginBody) =>
+	request<LoginData>('/auth/login', { method: 'POST', body: JSON.stringify(body) });

@@ -1,26 +1,25 @@
-
-use crate::http::HttpResult;
-use crate::http::extractor::ValidJson;
-use crate::http::res::ApiResponse;
-use crate::modules::auth::service::register_user;
-use crate::{
-    modules::auth::dto::{RegisterRequest, RegisterResponse},
-    state::AppState,
-};
 use axum::extract::State;
+
+use crate::{
+    modules::auth::{
+        contract::service::AuthServiceContract,
+        dto::{RegisterRequest, UserResponse},
+        service::AuthService,
+    },
+    shared::contract::service::ServiceContract,
+    state::AppState,
+    util::http::{HttpResult, extractor::ValidJson, res::ApiResponse},
+};
 
 pub async fn register(
     State(state): State<AppState>,
     ValidJson(payload): ValidJson<RegisterRequest>,
-) -> HttpResult<RegisterResponse> {
-    tracing::info!("{:?}", payload);
+) -> HttpResult<UserResponse> {
+    let auth_service = AuthService::boot(state, ());
+    let user = auth_service.register(payload.into()).await?;
 
-    let user_crerated = register_user(&state.db, payload.into()).await;
-    match user_crerated {
-        Ok(user) => Ok(ApiResponse::<RegisterResponse>::created(
-            RegisterResponse::from(user),
-            "Berhasil mendaftarkan user baru",
-        )),
-        Err(e) => Err(e),
-    }
+    Ok(ApiResponse::created(
+        UserResponse::from(user),
+        "User registered successfully",
+    ))
 }

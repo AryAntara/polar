@@ -1,35 +1,72 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::Arc};
 
-use sqlx::{MySql, Pool};
+use sqlx::MySqlPool;
 
 use crate::{
-    http::error::AppError,
-    modules::user::{entity::User, queries},
-    shared,
+    modules::user::{
+        contract::service::UserServiceContract, entity::User, input::CreateInput,
+        repository::UserRepository,
+    },
+    queues::send_email::SendEmail,
+    shared::contract::{repository::RepositoryContract, service::ServiceContract},
+    state::AppState,
+    util::{http::error::AppError, queue::broker::Queue},
 };
 
-pub async fn register(
-    db: &Pool<MySql>,
-    username: String,
-    name: String,
-    email: String,
-    password: String,
-) -> Result<User, AppError> {
-    let taken =
-        shared::queries::find_taken(db, "users", &[("email", &email), ("username", &username)])
+#[derive(Clone)]
+pub struct UserService {
+    db: MySqlPool,
+    user_repository: Arc<UserRepository>,
+}
+
+impl UserServiceContract for UserService {
+    async fn create(&self, input: CreateInput) -> Result<User, AppError> {
+        let taken = self
+            .user_repository
+            .is_taken(&input.username, &input.email)
             .await?;
 
-    if !taken.is_empty() {
-        let errors: HashMap<String, String> = taken
-            .into_iter()
-            .map(|f| (f.to_string(), format!("{} sudah dipakai", f)))
-            .collect();
+        if taken {
+            let mut errors = HashMap::new();
+            errors.insert(
+                "email".to_string(),
+                "Username or email is already taken".to_string(),
+            );
 
-        return Err(AppError::BadRequest(
-            "Validation failed".into(),
-            Some(errors),
-        ));
+            return Err(AppError::BadRequest(
+                "Validation failed".into(),
+                Some(errors),
+            ));
+        }
+
+        let email = input.email.clone();
+        let user = self
+            .user_repository
+            .create(input.username, input.name, input.email, input.password)
+            .await?;
+
+        let queue = Queue::client(self.db.clone());
+        if let Err(error) = queue.dispatch(SendEmail { to: email }).await {
+            tracing::error!(?error, "failed to enqueue welcome email");
+        }
+
+        Ok(user)
     }
 
-    return queries::create(db, username, name, email, password).await;
+    async fn find_by_username(&self, username: &str) -> Result<User, AppError> {
+        self.user_repository.find_by_username(username).await
+    }
+}
+
+impl ServiceContract for UserService {
+    type Deps = ();
+
+    fn boot(state: AppState, _: ()) -> Self {
+        let user_repository = Arc::new(UserRepository::boot(state.db.clone()));
+
+        Self {
+            db: state.db,
+            user_repository,
+        }
+    }
 }

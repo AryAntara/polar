@@ -1,1 +1,9 @@
 /target
+/logs
+/src/logs
+/.env
+
+# SvelteKit
+/svelte/node_modules
+/svelte/.svelte-kit
+/svelte/logs

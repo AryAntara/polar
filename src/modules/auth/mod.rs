@@ -1,25 +1,21 @@
-use axum::{
-    Router,
-    http::StatusCode,
-    routing::{get, post},
+use axum::{Router, routing::post};
+
+use crate::{
+    modules::auth::handlers::{login::login, register::register},
+    state::AppState,
 };
 
-use crate::{http::res::ApiResponse, state::AppState};
-
+pub mod contract;
 pub mod dto;
+pub mod entity;
 pub mod handlers;
 pub mod input;
-pub mod queries;
+pub mod repository;
 pub mod service;
 
-use handlers::register::register;
-
-pub fn create_router(state: AppState) -> Router<AppState> {
+/// Routes are mounted under `/api/v1/auth` by `main`.
+pub fn create_router() -> Router<AppState> {
     Router::<AppState>::new()
-        .route(
-            "/health",
-            get(|| async { ApiResponse::<String>::message(StatusCode::OK, "Halo") }),
-        )
         .route("/register", post(register))
-        .with_state(state)
+        .route("/login", post(login))
 }
