@@ -1,4 +1,3 @@
-//! Small helpers: HTTP plumbing, password hashing, and the job queue.
+//! Small helpers: HTTP plumbing and password hashing.
 pub mod http;
 pub mod password;
-pub mod queue;

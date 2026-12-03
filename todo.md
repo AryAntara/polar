@@ -8,6 +8,8 @@ Ordered by impact. Keep each change small and verify the behavior it affects.
 - [x] Replace JWT auth with `tower-sessions` + `axum-login`.
 - [x] Add `login`, `logout`, and `me` endpoints backed by the session.
 - [x] Align `svelte/src/lib/api/auth.ts` with the session auth contract.
+- [x] Build services once in `bootstrap.rs` and share them through `AppState`.
+- [x] Return `UserResponse` from auth endpoints instead of the `User` entity.
 - [ ] Add rate limiting to login and register.
 - [ ] Add CSRF protection if the frontend and API are served from different sites.
 - [ ] Run integration tests against a real MySQL database for session login/logout/me.
@@ -22,6 +24,8 @@ Ordered by impact. Keep each change small and verify the behavior it affects.
 
 ## P2 — Simplify the boilerplate
 
-- [ ] Reassess the generic repository and per-request `Arc` setup once the core flows are complete.
+- [ ] Reassess the generic repository once the core flows are complete.
 - [ ] Make the CORS origin and frontend API base URL configurable for environments beyond local development.
+- [x] Replace the custom queue with Apalis + MySQL storage.
 - [ ] Replace the `send_email` placeholder with a real provider.
+- [ ] Revisit the Apalis 1.1 pin after moving to MySQL 8+.

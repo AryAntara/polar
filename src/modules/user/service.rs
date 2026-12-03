@@ -7,10 +7,9 @@ use crate::{
         contract::service::UserServiceContract, entity::User, input::CreateInput,
         repository::UserRepository,
     },
-    queues::send_email::SendEmail,
-    shared::contract::{repository::RepositoryContract, service::ServiceContract},
-    state::AppState,
-    util::{http::error::AppError, queue::broker::Queue},
+    queue,
+    shared::contract::repository::RepositoryContract,
+    util::http::error::AppError,
 };
 
 #[derive(Clone)]
@@ -60,8 +59,7 @@ impl UserServiceContract for UserService {
             .create(input.username, input.name, input.email, input.password)
             .await?;
 
-        let queue = Queue::client(self.db.clone());
-        if let Err(error) = queue.dispatch(SendEmail { to: email }).await {
+        if let Err(error) = queue::dispatch_email(&self.db, email).await {
             tracing::error!(?error, "failed to enqueue welcome email");
         }
 
@@ -70,13 +68,5 @@ impl UserServiceContract for UserService {
 
     async fn find_by_username(&self, username: &str) -> Result<User, AppError> {
         self.user_repository.find_by_username(username).await
-    }
-}
-
-impl ServiceContract for UserService {
-    type Deps = ();
-
-    fn boot(state: AppState, _: ()) -> Self {
-        Self::new(state.db)
     }
 }

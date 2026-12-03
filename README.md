@@ -78,16 +78,18 @@ Errors use the same shape with `success: false`, `data: null`, and an optional `
 
 ```text
 src/
-  main.rs              startup: config, DB, sessions, queue, router
+  main.rs              entry point: logger + listener
+  bootstrap.rs         config, DB, sessions, auth layer, queue
+  app.rs               router + middleware
+  state.rs             AppState with ready-to-use services
   config/              env parsing, DB pool, logging
   modules/
     auth/              session backend, login/register/logout/me, DTOs
-    user/              user entity, service, repository
+    user/              user entity, public DTO, service, repository
   shared/              service/repository contracts + generic table repository
   queues/              one file per background job
   util/
     http/              response envelope, errors, JSON validation, CORS
-    queue/             queue client, worker loop, handler registry
     password.rs        Argon2 hashing
 macros/                #[derive(Table)] table metadata
 migrations/            SQL migrations, run on startup
@@ -106,7 +108,7 @@ handler -> service -> repository -> MySQL
 
 - `ValidJson<T>` parses the body and runs `validator`.
 - `AuthSession<AuthBackend>` extracts and verifies the current session user.
-- Services implement a contract trait from `contract/service.rs`.
+- Services are built once in `bootstrap.rs` and shared through `AppState`.
 - Repositories implement `RepositoryContract` and hold the SQL.
 - `AppError` converts errors to the JSON error envelope.
 
@@ -114,8 +116,8 @@ handler -> service -> repository -> MySQL
 
 1. Create `src/modules/<name>/` with `dto.rs`, `entity.rs`, `input.rs`, `contract/`, `service.rs`, `repository.rs`, and `handlers/`.
 2. Add the module to `src/modules/mod.rs`.
-3. Build the service in `ServiceContract::boot`, then call it from a handler.
-4. Mount the router in `main.rs` under `/api/v1/<name>`.
+3. Build the service once in `bootstrap.rs`, put it in `AppState`, then call it from a handler.
+4. Mount the router in `app.rs` under `/api/v1/<name>`.
 5. Add the table migration in `migrations/`.
 
 Keep contract methods documented in one line:
@@ -127,11 +129,15 @@ fn find_by_username(&self, username: &str) -> impl AsyncResult<Result<User, AppE
 
 ## Background jobs
 
-Jobs are stored in the `jobs` table.
+Jobs use [Apalis](https://apalis.dev) with the MySQL backend (`apalis-mysql`).
 
-- Register a handler in `src/queue.rs` with `registry.register::<MyJob>()`.
-- Dispatch it with `Queue::client(db).dispatch(job).await`.
-- The worker starts in `main` and polls one job per second, with 3 attempts by default and a 5 second retry delay.
+- Add a job struct and async handler in `src/queues/<name>.rs`.
+- Dispatch it through a function in `src/queue.rs`.
+- Start one worker per job type in `src/queue.rs`.
+- The `jobs` and `workers` tables are created by migration.
+- Retries, heartbeats, and orphan recovery are handled by Apalis.
+
+`apalis-mysql` is pinned to `1.1.0` because its newer query files use `utf8mb4_0900_ai_ci`, which MariaDB 10.11 does not support. Revisit the pin when moving to MySQL 8+.
 
 `send_email` is currently a placeholder that only logs; wire a real provider in `src/queues/send_email.rs`.
 
@@ -144,6 +150,10 @@ npm run dev
 ```
 
 The frontend expects the API at `http://localhost:8000`. See `svelte/README.md` for SvelteKit commands.
+
+## Standards
+
+Coding, module, API, database, and testing conventions are defined in [docs/STANDARDS.md](docs/STANDARDS.md).
 
 ## Checks
 

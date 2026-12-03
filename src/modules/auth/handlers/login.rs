@@ -1,9 +1,9 @@
 use axum_login::AuthSession;
 
 use crate::{
-    modules::auth::{
-        backend::AuthBackend,
-        dto::{LoginRequest, UserResponse},
+    modules::{
+        auth::{backend::AuthBackend, dto::LoginRequest},
+        user::dto::UserResponse,
     },
     util::http::{HttpResult, error::AppError, extractor::ValidJson, res::ApiResponse},
 };

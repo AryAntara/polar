@@ -2,15 +2,12 @@ use axum::extract::State;
 use axum_login::AuthSession;
 
 use crate::{
-    modules::auth::{
-        backend::AuthBackend,
-        contract::service::AuthServiceContract,
-        dto::{RegisterRequest, UserResponse},
-        service::AuthService,
+    modules::{
+        auth::{backend::AuthBackend, dto::RegisterRequest, input::RegisterInput},
+        user::{contract::service::UserServiceContract, dto::UserResponse},
     },
-    shared::contract::service::ServiceContract,
     state::AppState,
-    util::http::{HttpResult, extractor::ValidJson, res::ApiResponse},
+    util::http::{HttpResult, error::AppError, extractor::ValidJson, res::ApiResponse},
 };
 
 pub async fn register(
@@ -18,12 +15,12 @@ pub async fn register(
     auth_session: AuthSession<AuthBackend>,
     ValidJson(payload): ValidJson<RegisterRequest>,
 ) -> HttpResult<UserResponse> {
-    let auth_service = AuthService::boot(state, ());
-    let user = auth_service.register(payload.into()).await?;
+    let input = RegisterInput::from(payload);
+    let user = state.users.create(input.into()).await?;
 
     auth_session.login(&user).await.map_err(|error| {
         tracing::error!(?error, "failed to create session after registration");
-        crate::util::http::error::AppError::Internal("Failed to create session".to_string())
+        AppError::Internal("Failed to create session".to_string())
     })?;
 
     Ok(ApiResponse::created(

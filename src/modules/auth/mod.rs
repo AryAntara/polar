@@ -1,3 +1,9 @@
+//! Session authentication backend used by `axum-login`.
+pub mod backend;
+pub mod dto;
+pub mod handlers;
+pub mod input;
+
 use axum::{
     Router,
     routing::{get, post},
@@ -8,14 +14,7 @@ use crate::{
     state::AppState,
 };
 
-pub mod backend;
-pub mod contract;
-pub mod dto;
-pub mod handlers;
-pub mod input;
-pub mod service;
-
-/// Routes are mounted under `/api/v1/auth` by `main`.
+/// Routes are mounted under `/api/v1/auth` by `app.rs`.
 pub fn create_router() -> Router<AppState> {
     Router::<AppState>::new()
         .route("/register", post(register))
