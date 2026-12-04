@@ -11,6 +11,17 @@ use crate::{
     util::http::{HttpResult, error::AppError, extractor::ValidJson, res::ApiResponse},
 };
 
+#[utoipa::path(
+    post,
+    path = "/api/v1/auth/login",
+    request_body = LoginRequest,
+    responses(
+        (status = 200, description = "Logged in", body = UserResponse),
+        (status = 401, description = "Invalid credentials"),
+        (status = 429, description = "Too many requests")
+    ),
+    tag = "auth"
+)]
 #[axum::debug_handler]
 pub async fn login(
     State(state): State<AppState>,

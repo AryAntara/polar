@@ -14,6 +14,8 @@ use tower_http::{
     trace::TraceLayer,
 };
 use tower_sessions_sqlx_store::MySqlStore;
+use utoipa::OpenApi;
+use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
     modules::auth::{backend::AuthBackend, create_router},
@@ -36,6 +38,10 @@ pub fn router(state: AppState, auth_layer: AppAuthLayer) -> Router {
         .route("/health", get(|| async { "OK" }))
         .route("/health/ready", get(ready))
         .nest("/api/v1/auth", create_router())
+        .merge(
+            SwaggerUi::new("/swagger-ui")
+                .url("/api-docs/openapi.json", crate::openapi::ApiDoc::openapi()),
+        )
         .layer(auth_layer)
         .layer(cors)
         .layer(body_limit)

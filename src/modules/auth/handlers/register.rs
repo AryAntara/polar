@@ -11,6 +11,16 @@ use crate::{
     util::http::{HttpResult, error::AppError, extractor::ValidJson, res::ApiResponse},
 };
 
+#[utoipa::path(
+    post,
+    path = "/api/v1/auth/register",
+    request_body = RegisterRequest,
+    responses(
+        (status = 201, description = "User registered", body = UserResponse),
+        (status = 400, description = "Validation failed")
+    ),
+    tag = "auth"
+)]
 pub async fn register(
     State(state): State<AppState>,
     auth_session: AuthSession<AuthBackend>,

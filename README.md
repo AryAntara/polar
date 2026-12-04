@@ -50,6 +50,9 @@ Auth endpoints:
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/health` | Health check, returns plain `OK` |
+| `GET` | `/health/ready` | Readiness check, verifies the database |
+| `GET` | `/swagger-ui` | Interactive API documentation |
+| `GET` | `/api-docs/openapi.json` | OpenAPI specification |
 | `POST` | `/api/v1/auth/register` | Register a user and start a session |
 | `POST` | `/api/v1/auth/login` | Log in and start a session |
 | `POST` | `/api/v1/auth/logout` | Destroy the current session |

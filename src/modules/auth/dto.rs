@@ -1,7 +1,8 @@
 use serde::Deserialize;
+use utoipa::ToSchema;
 use validator::Validate;
 
-#[derive(Deserialize, Validate, Debug)]
+#[derive(Deserialize, ToSchema, Validate, Debug)]
 pub struct RegisterRequest {
     #[validate(length(min = 1))]
     pub name: String,
@@ -16,7 +17,7 @@ pub struct RegisterRequest {
     pub confirm_password: String,
 }
 
-#[derive(Deserialize, Validate, Debug)]
+#[derive(Deserialize, ToSchema, Validate, Debug)]
 pub struct LoginRequest {
     #[validate(email)]
     pub email: String,
