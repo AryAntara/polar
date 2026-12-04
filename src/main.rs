@@ -11,9 +11,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = app::router(parts.state, parts.auth_layer);
 
     tracing::info!("Server running on {}", bind_address);
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await?;
 
     tracing::info!("HTTP server stopped, shutting down background tasks");
     background.shutdown().await;

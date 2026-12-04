@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use axum::{
     Json,
-    http::StatusCode,
+    http::{StatusCode, header},
     response::{IntoResponse, Response},
 };
 use serde_json::json;
@@ -24,6 +24,12 @@ pub enum AppError {
 
     #[error("Database error: {0}")]
     Sqlx(#[from] sqlx::Error),
+
+    #[error("{0}")]
+    Conflict(String),
+
+    #[error("{0}")]
+    TooManyRequests(String),
 
     #[error("Internal server error: {0}")]
     Internal(String),
@@ -48,6 +54,10 @@ impl IntoResponse for AppError {
                     &None,
                 )
             }
+            AppError::Conflict(message) => (StatusCode::CONFLICT, message.clone(), &None),
+            AppError::TooManyRequests(message) => {
+                (StatusCode::TOO_MANY_REQUESTS, message.clone(), &None)
+            }
             AppError::Internal(msg) => {
                 tracing::error!(error = %msg, "Internal application error");
                 (
@@ -66,7 +76,14 @@ impl IntoResponse for AppError {
             "errors": errors
         }));
 
-        (status, body).into_response()
+        let mut response = (status, body).into_response();
+        if status == StatusCode::TOO_MANY_REQUESTS {
+            response.headers_mut().insert(
+                header::RETRY_AFTER,
+                axum::http::HeaderValue::from_static("60"),
+            );
+        }
+        response
     }
 }
 

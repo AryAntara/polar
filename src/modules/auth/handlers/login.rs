@@ -1,18 +1,30 @@
+use axum::extract::{ConnectInfo, State};
 use axum_login::AuthSession;
+use std::net::SocketAddr;
 
 use crate::{
     modules::{
         auth::{backend::AuthBackend, dto::LoginRequest},
         user::dto::UserResponse,
     },
+    state::AppState,
     util::http::{HttpResult, error::AppError, extractor::ValidJson, res::ApiResponse},
 };
 
 #[axum::debug_handler]
 pub async fn login(
+    State(state): State<AppState>,
     auth_session: AuthSession<AuthBackend>,
+    connect_info: ConnectInfo<SocketAddr>,
     ValidJson(request): ValidJson<LoginRequest>,
 ) -> HttpResult<UserResponse> {
+    let ip = connect_info.0.ip().to_string();
+
+    if !state.login_rate_limiter.check(&ip).await {
+        return Err(AppError::TooManyRequests(
+            "Too many login attempts".to_string(),
+        ));
+    }
     let user = match auth_session.authenticate(request.into()).await {
         Ok(Some(user)) => user,
         Ok(None) => return Err(AppError::invalid_cred()),

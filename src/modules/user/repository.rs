@@ -55,7 +55,15 @@ impl UserRepository {
         .bind(&email)
         .bind(&password_hash)
         .execute(db)
-        .await?;
+        .await
+        .map_err(|error| {
+            if let sqlx::Error::Database(db_error) = &error
+                && db_error.is_unique_violation()
+            {
+                return AppError::Conflict("Username or email is already taken".to_string());
+            }
+            AppError::Sqlx(error)
+        })?;
 
         Ok(User {
             id: res.last_insert_id() as i64,

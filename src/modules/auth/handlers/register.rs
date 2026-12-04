@@ -1,5 +1,6 @@
-use axum::extract::State;
+use axum::extract::{ConnectInfo, State};
 use axum_login::AuthSession;
+use std::net::SocketAddr;
 
 use crate::{
     modules::{
@@ -13,8 +14,17 @@ use crate::{
 pub async fn register(
     State(state): State<AppState>,
     auth_session: AuthSession<AuthBackend>,
+    connect_info: ConnectInfo<SocketAddr>,
     ValidJson(payload): ValidJson<RegisterRequest>,
 ) -> HttpResult<UserResponse> {
+    let ip = connect_info.0.ip().to_string();
+
+    if !state.register_rate_limiter.check(&ip).await {
+        return Err(AppError::TooManyRequests(
+            "Too many registration attempts".to_string(),
+        ));
+    }
+
     let input = RegisterInput::from(payload);
     let user = state.users.create(input.into()).await?;
 

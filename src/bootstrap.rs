@@ -16,6 +16,7 @@ use crate::{
     modules::{auth::backend::AuthBackend, user::service::UserService},
     queue,
     state::AppState,
+    util::rate_limit::RateLimiter,
 };
 
 /// HTTP stack built on top of a connected, migrated database.
@@ -89,7 +90,16 @@ pub async fn build_http(pool: MySqlPool, config: Config) -> Result<HttpParts, Bo
     let auth_backend = AuthBackend::new(users.clone());
     let auth_layer = AuthManagerLayerBuilder::new(auth_backend, session_layer).build();
 
-    let state = AppState::new(pool, config, users);
+    let login_rate_limiter = Arc::new(RateLimiter::new(5, Duration::from_secs(60)));
+    let register_rate_limiter = Arc::new(RateLimiter::new(3, Duration::from_secs(60)));
+
+    let state = AppState::new(
+        pool,
+        config,
+        users,
+        login_rate_limiter,
+        register_rate_limiter,
+    );
 
     Ok(HttpParts {
         state,

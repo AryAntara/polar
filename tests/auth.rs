@@ -13,9 +13,11 @@ use axum::{
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sqlx::MySqlPool;
+use std::net::SocketAddr;
 use std::time::Duration;
 use tower::ServiceExt;
 
+use axum::extract::ConnectInfo;
 use polar::{app, bootstrap, config::env::Config, queue};
 
 async fn test_app(pool: MySqlPool) -> Router {
@@ -57,7 +59,11 @@ fn request(method: Method, uri: &str, body: Option<Value>, cookie: Option<&str>)
         None => Body::empty(),
     };
 
-    builder.body(body).expect("failed to build request")
+    let mut request = builder.body(body).expect("failed to build request");
+    request
+        .extensions_mut()
+        .insert(ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 1234))));
+    request
 }
 
 struct Reply {
