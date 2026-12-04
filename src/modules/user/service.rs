@@ -54,7 +54,7 @@ impl UserServiceContract for UserService {
             .await?;
 
         if let Err(error) =
-            crate::queues::send_email::dispatch_email_retry(&self.db, email.clone(), 3).await
+            crate::queues::send_email::dispatch_retry(&self.db, email.clone(), 3).await
         {
             tracing::error!(?error, "failed to enqueue welcome email; storing in outbox");
             if let Err(outbox_error) = outbox::enqueue(&self.db, &email).await {

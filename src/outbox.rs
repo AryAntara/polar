@@ -65,7 +65,7 @@ async fn reconcile(db: &MySqlPool) {
         let id: i64 = row.get("id");
         let email: String = row.get("email");
 
-        match crate::queues::send_email::dispatch_email_retry(db, email.clone(), 1).await {
+        match crate::queues::send_email::dispatch_retry(db, email.clone(), 1).await {
             Ok(()) => {
                 if let Err(error) = sqlx::query(
                     "UPDATE email_outbox SET status = 'sent', updated_at = NOW() WHERE id = ?",

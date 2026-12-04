@@ -54,18 +54,23 @@
       --color-warning-soft: rgba(245, 166, 35, 0.12);
     }
 
-    /* Light mode override — kontras ditingkatkan */
+    /* Light mode override — solid bg, kontras tinggi */
     html[data-theme="light"] {
-      --bg-void: #F4F4F5;        /* halaman */
+      --bg-void: #FFFFFF;        /* halaman solid */
       --bg-surface: #FFFFFF;     /* card/surface */
-      --bg-elevated: #FFFFFF;    /* panel/modal */
-      --bg-hover: #E4E4E7;
-      --border-hairline: #C4C4C8;
-      --border-focus: #52525B;
-      --text-white: #09090B;     /* heading/ink */
-      --text-primary: #18181B;
-      --text-muted: #3F3F46;
-      --text-subtle: #52525B;
+      --bg-elevated: #F7F7F7;    /* panel/modal */
+      --bg-hover: #EDEDED;
+      --border-hairline: #B8B8B8;
+      --border-focus: #404040;
+      --text-white: #0A0A0A;     /* heading/ink */
+      --text-primary: #0A0A0A;
+      --text-muted: #404040;
+      --text-subtle: #6B6B6B;
+    }
+    /* header solid di light mode (tanpa blur/transparan) */
+    html[data-theme="light"] .site-header {
+      background: #FFFFFF;
+      backdrop-filter: none;
     }
 
     *, *::before, *::after {

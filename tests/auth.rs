@@ -18,7 +18,7 @@ use std::time::Duration;
 use tower::ServiceExt;
 
 use axum::extract::ConnectInfo;
-use polar::{app, bootstrap, config::env::Config, queue};
+use polar::{app, bootstrap, config::env::Config, queues};
 
 async fn test_app(pool: MySqlPool) -> Router {
     let config = Config {
@@ -282,7 +282,7 @@ async fn duplicate_registration_is_rejected(pool: MySqlPool) {
 #[sqlx::test(migrations = "./migrations")]
 async fn worker_processes_the_welcome_email(pool: MySqlPool) {
     let app = test_app(pool.clone()).await;
-    let worker = queue::spawn(pool.clone());
+    let worker = queues::spawn(pool.clone());
 
     register(&app, "grace").await;
 
