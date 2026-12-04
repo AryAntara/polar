@@ -166,7 +166,19 @@ Routes:
 
 See `svelte/README.md` for SvelteKit commands.
 
-## Standards
+## Docker
+
+Build the API image:
+
+```sh
+docker build -t polar .
+docker run --rm -p 8000:8000 \
+  -e DB_URL='mysql://user:pass@host:3306/polar' \
+  -e SESSION_SECURE=true \
+  polar
+```
+
+Migrations run on startup. The frontend is a separate SvelteKit app in `svelte/`.
 
 Coding, module, API, database, and testing conventions are defined in [docs/STANDARDS.md](docs/STANDARDS.md).
 

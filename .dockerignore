@@ -1,0 +1,9 @@
+/target
+/logs
+/src/logs
+/.env
+/_tasks
+/svelte/node_modules
+/svelte/.svelte-kit
+/svelte/build
+.git
