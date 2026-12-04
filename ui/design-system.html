@@ -155,14 +155,18 @@
       cursor: pointer; transition: all var(--dur-fast) var(--ease-crisp);
       user-select: none;
     }
-    .btn:hover { background: var(--bg-hover); border-color: var(--border-focus); color: var(--text-white); }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-focus); }
     .btn:active { transform: translateY(1px); }
+    .btn-primary:hover { background: var(--text-primary); border-color: var(--text-primary); }
+    .btn-outline:hover { border-color: var(--text-white); color: var(--text-white); }
+    .btn-ghost:hover { color: var(--text-white); background: var(--bg-elevated); }
+    .btn-danger:hover { background: #C93A3F; border-color: #C93A3F; color: #fff; }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
     .btn-primary { background: var(--text-white); color: var(--bg-void); border-color: var(--text-white); }
-    .btn-primary:hover { background: var(--text-primary); }
-    .btn-ghost { background: transparent; border-color: transparent; }
-    .btn-ghost:hover { background: var(--bg-hover); border-color: var(--border-hairline); }
-    .btn-outline { background: transparent; }
+    .btn-secondary { background: var(--bg-elevated); color: var(--text-white); border-color: var(--border-hairline); }
+    .btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-focus); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+    .btn-outline { background: transparent; color: var(--text-primary); }
     .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
     .btn-xs { height: 24px; padding: 0 8px; font-size: 11px; }
     .btn-dashed { border-style: dashed; border-color: var(--text-subtle); }
@@ -545,6 +549,7 @@
         <h3 class="card-title" style="margin-bottom:12px;">Variasi tombol</h3>
         <div class="btn-row">
           <button type="button" class="btn btn-primary">Simpan</button>
+          <button type="button" class="btn btn-secondary">Sekunder</button>
           <button type="button" class="btn">Batal</button>
           <button type="button" class="btn btn-ghost">Tautan</button>
           <button type="button" class="btn btn-outline">Outline</button>

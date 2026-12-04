@@ -194,7 +194,7 @@ AuthService::new(config, Arc<UserService>)
 - Background jobs use Apalis with the MySQL backend.
 - One job type per file in `src/queues/`.
 - Job handlers are async functions in the same file as the job struct.
-- Start one worker per job type in `src/queue.rs`.
+- Start one worker per job type in `src/queues/mod.rs`.
 - Jobs must be idempotent.
 - Do not block the async runtime. Use async clients or `spawn_blocking` for CPU-heavy work.
 - Jobs that create side effects must have retry limits and clear error messages.

@@ -138,8 +138,8 @@ fn find_by_username(&self, username: &str) -> impl AsyncResult<Result<User, AppE
 Jobs use [Apalis](https://apalis.dev) with the MySQL backend (`apalis-mysql`).
 
 - Add a job struct and async handler in `src/queues/<name>.rs`.
-- Dispatch it through a function in `src/queue.rs`.
-- Start one worker per job type in `src/queue.rs`.
+- Dispatch it through a function in `src/queues/mod.rs`.
+- Start one worker per job type in `src/queues/mod.rs`.
 - The `jobs` and `workers` tables are created by migration.
 - Retries, heartbeats, and orphan recovery are handled by Apalis.
 
