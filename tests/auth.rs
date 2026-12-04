@@ -27,6 +27,9 @@ async fn test_app(pool: MySqlPool) -> Router {
         port: 0,
         session_ttl_secs: 60 * 60,
         session_secure: false,
+        cors_origin: "http://localhost:5173".to_string(),
+        request_body_limit: 1_048_576,
+        request_timeout_secs: 30,
     };
     let parts = bootstrap::build_http(pool, config)
         .await

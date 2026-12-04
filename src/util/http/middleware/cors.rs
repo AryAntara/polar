@@ -1,9 +1,13 @@
 use axum::http::{HeaderValue, Method, header};
 use tower_http::cors::CorsLayer;
 
-pub fn boot() -> CorsLayer {
+pub fn boot(origin: &str) -> CorsLayer {
+    let origin = origin
+        .parse::<HeaderValue>()
+        .unwrap_or_else(|_| HeaderValue::from_static("http://localhost:5173"));
+
     CorsLayer::new()
-        .allow_origin("http://localhost:5173".parse::<HeaderValue>().unwrap())
+        .allow_origin(origin)
         .allow_methods([
             Method::GET,
             Method::POST,

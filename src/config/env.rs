@@ -15,6 +15,12 @@ pub struct Config {
     pub session_ttl_secs: u64,
     /// Set to true when the app is served over HTTPS.
     pub session_secure: bool,
+    /// Origin allowed by CORS. Use "*" only in local development.
+    pub cors_origin: String,
+    /// Maximum request body size in bytes.
+    pub request_body_limit: usize,
+    /// Per-request timeout in seconds.
+    pub request_timeout_secs: u64,
 }
 
 #[derive(Debug)]
@@ -41,6 +47,9 @@ impl Config {
             port: parse_or("PORT", 8000)?,
             session_ttl_secs: parse_or("SESSION_TTL_SECS", 60 * 60 * 24 * 14)?,
             session_secure: parse_or("SESSION_SECURE", false)?,
+            cors_origin: optional("CORS_ORIGIN", "http://localhost:5173".to_string()),
+            request_body_limit: parse_or("REQUEST_BODY_LIMIT", 1_048_576)?,
+            request_timeout_secs: parse_or("REQUEST_TIMEOUT_SECS", 30)?,
         })
     }
 }
