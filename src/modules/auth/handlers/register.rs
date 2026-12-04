@@ -24,6 +24,7 @@ use crate::{
 pub async fn register(
     State(state): State<AppState>,
     auth_session: AuthSession<AuthBackend>,
+    session: tower_sessions::Session,
     connect_info: ConnectInfo<SocketAddr>,
     ValidJson(payload): ValidJson<RegisterRequest>,
 ) -> HttpResult<UserResponse> {
@@ -42,6 +43,11 @@ pub async fn register(
         tracing::error!(?error, "failed to create session after registration");
         AppError::Internal("Failed to create session".to_string())
     })?;
+
+    session
+        .insert("created_at", time::OffsetDateTime::now_utc())
+        .await
+        .ok();
 
     Ok(ApiResponse::created(
         UserResponse::from(user),

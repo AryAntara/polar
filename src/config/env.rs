@@ -13,6 +13,8 @@ pub struct Config {
     pub port: i16,
     /// Session lifetime, refreshed on activity.
     pub session_ttl_secs: u64,
+    /// Hard cap on session lifetime, even with activity.
+    pub session_absolute_secs: u64,
     /// Set to true when the app is served over HTTPS.
     pub session_secure: bool,
     /// Origin allowed by CORS. Use "*" only in local development.
@@ -46,6 +48,7 @@ impl Config {
             host: optional("HOST", "localhost".to_string()),
             port: parse_or("PORT", 8000)?,
             session_ttl_secs: parse_or("SESSION_TTL_SECS", 60 * 60 * 24 * 14)?,
+            session_absolute_secs: parse_or("SESSION_ABSOLUTE_SECS", 60 * 60 * 24 * 30)?,
             session_secure: parse_or("SESSION_SECURE", false)?,
             cors_origin: optional("CORS_ORIGIN", "http://localhost:5173".to_string()),
             request_body_limit: parse_or("REQUEST_BODY_LIMIT", 1_048_576)?,

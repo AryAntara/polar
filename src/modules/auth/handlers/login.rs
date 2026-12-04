@@ -26,6 +26,7 @@ use crate::{
 pub async fn login(
     State(state): State<AppState>,
     auth_session: AuthSession<AuthBackend>,
+    session: tower_sessions::Session,
     connect_info: ConnectInfo<SocketAddr>,
     ValidJson(request): ValidJson<LoginRequest>,
 ) -> HttpResult<UserResponse> {
@@ -49,6 +50,11 @@ pub async fn login(
         tracing::error!(?error, "failed to create session");
         AppError::Internal("Failed to create session".to_string())
     })?;
+
+    session
+        .insert("created_at", time::OffsetDateTime::now_utc())
+        .await
+        .ok();
 
     Ok(ApiResponse::success(
         UserResponse::from(user),

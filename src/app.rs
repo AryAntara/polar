@@ -1,7 +1,9 @@
+use axum::extract::Request;
 use axum::{
     Router,
     extract::State,
     http::{HeaderValue, StatusCode, header},
+    middleware::Next,
     response::IntoResponse,
     routing::get,
 };
@@ -34,6 +36,14 @@ pub fn router(state: AppState, auth_layer: AppAuthLayer) -> Router {
         std::time::Duration::from_secs(state.config.request_timeout_secs),
     );
 
+    let absolute_secs = state.config.session_absolute_secs;
+
+    let absolute_expiry = axum::middleware::from_fn(
+        move |session: tower_sessions::Session, request: Request, next: Next| {
+            absolute_session_expiry(absolute_secs, session, request, next)
+        },
+    );
+
     Router::<AppState>::new()
         .route("/health", get(|| async { "OK" }))
         .route("/health/ready", get(ready))
@@ -42,6 +52,7 @@ pub fn router(state: AppState, auth_layer: AppAuthLayer) -> Router {
             SwaggerUi::new("/swagger-ui")
                 .url("/api-docs/openapi.json", crate::openapi::ApiDoc::openapi()),
         )
+        .layer(absolute_expiry)
         .layer(auth_layer)
         .layer(cors)
         .layer(body_limit)
@@ -60,6 +71,35 @@ pub fn router(state: AppState, auth_layer: AppAuthLayer) -> Router {
         .with_state(state)
 }
 
+use axum::response::Response;
+
+async fn absolute_session_expiry(
+    absolute_secs: u64,
+    session: tower_sessions::Session,
+    request: Request,
+    next: Next,
+) -> Response {
+    if let Ok(Some(created)) = session.get::<time::OffsetDateTime>("created_at").await {
+        let age = time::OffsetDateTime::now_utc() - created;
+        if age > time::Duration::seconds(absolute_secs as i64) {
+            session.flush().await.ok();
+            if request.uri().path().starts_with("/api/") {
+                return (
+                    axum::http::StatusCode::UNAUTHORIZED,
+                    axum::Json(serde_json::json!({
+                        "success": false,
+                        "message": "Session expired",
+                        "data": null,
+                        "errors": null
+                    })),
+                )
+                    .into_response();
+            }
+            return axum::response::Redirect::to("/auth/login").into_response();
+        }
+    }
+    next.run(request).await
+}
 async fn ready(State(state): State<AppState>) -> impl IntoResponse {
     match sqlx::query("SELECT 1").execute(&state.db).await {
         Ok(_) => (StatusCode::OK, "OK").into_response(),

@@ -36,7 +36,7 @@ Migrations in `migrations/` run automatically on startup. The session table is c
 | `HOST` | no | `localhost` | Bind host |
 | `PORT` | no | `8000` | Bind port |
 | `SESSION_TTL_SECS` | no | `1209600` | Session lifetime; refreshed on activity |
-| `SESSION_SECURE` | no | `false` | Set `true` when served over HTTPS |
+| `SESSION_ABSOLUTE_SECS` | no | `2592000` | Hard cap on session lifetime (seconds), even with activity |
 | `CORS_ORIGIN` | no | `http://localhost:5173` | Origin allowed by CORS |
 | `REQUEST_BODY_LIMIT` | no | `1048576` | Maximum request body size in bytes |
 | `REQUEST_TIMEOUT_SECS` | no | `30` | Per-request timeout in seconds |
