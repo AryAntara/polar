@@ -7,3 +7,6 @@
 /svelte/node_modules
 /svelte/.svelte-kit
 /svelte/logs
+
+# Stray artifacts
+/ui/flat-scary.html
