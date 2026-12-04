@@ -4,7 +4,6 @@ use crate::modules::{
 };
 
 pub struct RegisterInput {
-    pub username: String,
     pub name: String,
     pub email: String,
     pub password: String,
@@ -14,7 +13,6 @@ pub struct RegisterInput {
 impl From<RegisterRequest> for RegisterInput {
     fn from(payload: RegisterRequest) -> Self {
         Self {
-            username: payload.username,
             name: payload.name,
             email: payload.email,
             password: payload.password,
@@ -26,7 +24,6 @@ impl From<RegisterRequest> for RegisterInput {
 impl From<RegisterInput> for CreateInput {
     fn from(input: RegisterInput) -> Self {
         Self {
-            username: input.username,
             name: input.name,
             email: input.email,
             password: input.password,
@@ -35,14 +32,14 @@ impl From<RegisterInput> for CreateInput {
 }
 
 pub struct LoginInput {
-    pub username: String,
+    pub email: String,
     pub password: String,
 }
 
 impl From<LoginRequest> for LoginInput {
     fn from(payload: LoginRequest) -> Self {
         Self {
-            username: payload.username,
+            email: payload.email,
             password: payload.password,
         }
     }

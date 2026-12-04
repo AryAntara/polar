@@ -3,9 +3,6 @@ use validator::Validate;
 
 #[derive(Deserialize, Validate, Debug)]
 pub struct RegisterRequest {
-    #[validate(length(min = 2, max = 32))]
-    pub username: String,
-
     #[validate(length(min = 1))]
     pub name: String,
 
@@ -21,8 +18,9 @@ pub struct RegisterRequest {
 
 #[derive(Deserialize, Validate, Debug)]
 pub struct LoginRequest {
-    #[validate(length(min = 2, max = 32))]
-    pub username: String,
+    #[validate(email)]
+    pub email: String,
+
     #[validate(length(min = 8))]
     pub password: String,
 }

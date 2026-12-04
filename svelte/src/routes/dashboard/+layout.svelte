@@ -22,10 +22,8 @@
 		<div class="mx-auto flex max-w-3xl items-center justify-between gap-4 p-4">
 			<div>
 				<p class="text-sm text-muted-foreground">Masuk sebagai</p>
-				<p class="font-medium">
-					{data.user.name}
-					<span class="text-muted-foreground">@{data.user.username}</span>
-				</p>
+				<p class="font-medium">{data.user.name}</p>
+				<p class="text-sm text-muted-foreground">{data.user.email}</p>
 			</div>
 			<Button variant="outline" onclick={handleLogout} disabled={loggingOut}>
 				{loggingOut ? 'Keluar...' : 'Keluar'}

@@ -36,8 +36,7 @@
 		password: '',
 		confirm_password: '',
 		name: '',
-		phone: '',
-		username: ''
+		phone: ''
 	});
 	let errors = $state<Partial<Record<keyof typeof form, string>>>({});
 
@@ -46,7 +45,6 @@
 	const isLast = $derived(step === steps.length - 1);
 	const fieldStep: Record<string, number> = {
 		email: STEP.credential,
-		username: STEP.credential,
 		password: STEP.credential,
 		confirm_password: STEP.credential,
 		name: STEP.profile,

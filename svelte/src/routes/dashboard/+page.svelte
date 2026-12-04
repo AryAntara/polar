@@ -17,10 +17,6 @@
 	<div class="rounded-lg border bg-background p-4">
 		<dl class="grid gap-3 text-sm">
 			<div>
-				<dt class="text-muted-foreground">Username</dt>
-				<dd class="font-medium">{user.username}</dd>
-			</div>
-			<div>
 				<dt class="text-muted-foreground">Nama</dt>
 				<dd class="font-medium">{user.name}</dd>
 			</div>

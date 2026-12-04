@@ -43,11 +43,7 @@ impl AuthnBackend for AuthBackend {
         &self,
         credentials: Self::Credentials,
     ) -> Result<Option<Self::User>, Self::Error> {
-        let user = match self
-            .user_service
-            .find_by_username(&credentials.username)
-            .await
-        {
+        let user = match self.user_service.find_by_email(&credentials.email).await {
             Ok(user) => user,
             Err(AppError::NotFound) => return Ok(None),
             Err(error) => return Err(error),

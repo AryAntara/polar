@@ -3,7 +3,6 @@
 const API_URL = '/api/v1';
 
 export type User = {
-	username: string;
 	name: string;
 	email: string;
 };
@@ -39,7 +38,6 @@ async function request<T>(path: string, init?: RequestInit, fetchImpl: typeof fe
 }
 
 export type RegisterBody = {
-	username: string;
 	name: string;
 	email: string;
 	password: string;
@@ -47,7 +45,7 @@ export type RegisterBody = {
 };
 
 export type LoginBody = {
-	username: string;
+	email: string;
 	password: string;
 };
 

@@ -35,17 +35,11 @@ impl UserService {
 
 impl UserServiceContract for UserService {
     async fn create(&self, input: CreateInput) -> Result<User, AppError> {
-        let taken = self
-            .user_repository
-            .is_taken(&input.username, &input.email)
-            .await?;
+        let taken = self.user_repository.is_taken(&input.email).await?;
 
         if taken {
             let mut errors = HashMap::new();
-            errors.insert(
-                "email".to_string(),
-                "Username or email is already taken".to_string(),
-            );
+            errors.insert("email".to_string(), "Email is already taken".to_string());
 
             return Err(AppError::BadRequest(
                 "Validation failed".into(),
@@ -56,7 +50,7 @@ impl UserServiceContract for UserService {
         let email = input.email.clone();
         let user = self
             .user_repository
-            .create(input.username, input.name, input.email, input.password)
+            .create(input.name, input.email, input.password)
             .await?;
 
         if let Err(error) = queue::dispatch_email(&self.db, email).await {
@@ -66,7 +60,7 @@ impl UserServiceContract for UserService {
         Ok(user)
     }
 
-    async fn find_by_username(&self, username: &str) -> Result<User, AppError> {
-        self.user_repository.find_by_username(username).await
+    async fn find_by_email(&self, email: &str) -> Result<User, AppError> {
+        self.user_repository.find_by_email(email).await
     }
 }

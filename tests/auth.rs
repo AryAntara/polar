@@ -36,7 +36,6 @@ async fn test_app(pool: MySqlPool) -> Router {
 
 fn register_body(username: &str) -> Value {
     json!({
-        "username": username,
         "name": "Test User",
         "email": format!("{username}@example.com"),
         "password": "password123",
@@ -125,7 +124,6 @@ async fn register_creates_session_and_queues_welcome_email(pool: MySqlPool) {
     let reply = register(&app, "alice").await;
     assert_eq!(reply.status, StatusCode::CREATED);
     assert_eq!(reply.body["success"], true);
-    assert_eq!(reply.body["data"]["username"], "alice");
     assert_eq!(reply.body["data"]["email"], "alice@example.com");
     assert!(
         reply.body["data"].get("password_hash").is_none(),
@@ -145,7 +143,7 @@ async fn register_creates_session_and_queues_welcome_email(pool: MySqlPool) {
     )
     .await;
     assert_eq!(me.status, StatusCode::OK);
-    assert_eq!(me.body["data"]["username"], "alice");
+    assert_eq!(me.body["data"]["email"], "alice@example.com");
 
     let queued: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM jobs WHERE status = 'Pending'")
         .fetch_one(&pool)
@@ -174,7 +172,7 @@ async fn login_rejects_a_wrong_password(pool: MySqlPool) {
         request(
             Method::POST,
             "/api/v1/auth/login",
-            Some(json!({ "username": "bob", "password": "wrong-password" })),
+            Some(json!({ "email": "bob@example.com", "password": "wrong-password" })),
             None,
         ),
     )
@@ -195,7 +193,7 @@ async fn login_creates_a_usable_session(pool: MySqlPool) {
         request(
             Method::POST,
             "/api/v1/auth/login",
-            Some(json!({ "username": "carol", "password": "password123" })),
+            Some(json!({ "email": "carol@example.com", "password": "password123" })),
             None,
         ),
     )
@@ -210,7 +208,7 @@ async fn login_creates_a_usable_session(pool: MySqlPool) {
     )
     .await;
     assert_eq!(me.status, StatusCode::OK);
-    assert_eq!(me.body["data"]["username"], "carol");
+    assert_eq!(me.body["data"]["email"], "carol@example.com");
 }
 
 #[sqlx::test(migrations = "./migrations")]
@@ -250,7 +248,6 @@ async fn register_returns_field_level_validation_errors(pool: MySqlPool) {
             Method::POST,
             "/api/v1/auth/register",
             Some(json!({
-                "username": "erin",
                 "name": "Erin",
                 "email": "not-an-email",
                 "password": "short",

@@ -4,7 +4,6 @@
 	let {
 		form = $bindable({
 			email: '',
-			username: '',
 			password: '',
 			confirm_password: ''
 		}),
@@ -13,7 +12,6 @@
 </script>
 
 {@render field(form, errors, 'email', 'Email', 'email', 'nama@email.com')}
-{@render field(form, errors, 'username', 'Username', 'text', 'username_1')}
 {@render field(form, errors, 'password', 'Password', 'password', 'Minimal 8 karakter')}
 {@render field(
 	form,
