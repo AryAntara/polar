@@ -8,6 +8,11 @@
 /svelte/.svelte-kit
 /svelte/logs
 
-# Stray artifacts
+# Stray UI artifacts (kept local, not tracked)
 /ui/flat-scary.html
-/ui/
+/ui/light.html
+/ui/company-profile.html
+/ui/wireframe.html
+/ui/legacy/
+
+# Unified design system is tracked (lives in /ui/design-system.html)

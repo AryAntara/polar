@@ -14,7 +14,7 @@ use crate::{
     app::AppAuthLayer,
     config::{db, env::Config},
     modules::{auth::backend::AuthBackend, user::service::UserService},
-    queue,
+    outbox, queue,
     state::AppState,
     util::rate_limit::RateLimiter,
 };
@@ -31,6 +31,7 @@ pub struct HttpParts {
 pub struct Background {
     queue: queue::QueueHandle,
     session_cleanup: SessionCleanup,
+    outbox: outbox::OutboxHandle,
 }
 
 impl Background {
@@ -38,6 +39,7 @@ impl Background {
     pub async fn shutdown(self) {
         self.queue.shutdown().await;
         self.session_cleanup.shutdown().await;
+        self.outbox.shutdown().await;
     }
 }
 
@@ -51,13 +53,14 @@ pub async fn build() -> Result<(HttpParts, Background), Box<dyn Error>> {
 
     let parts = build_http(pool.clone(), config).await?;
     let session_cleanup = SessionCleanup::spawn(parts.session_store.clone());
-    let queue = queue::spawn(pool);
+    let queue = queue::spawn(pool.clone());
 
     Ok((
         parts,
         Background {
             queue,
             session_cleanup,
+            outbox: outbox::spawn(pool.clone()),
         },
     ))
 }

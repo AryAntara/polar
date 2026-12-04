@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanso Design System — Monokrom Operasional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       KANSO DESIGN SYSTEM — UNIFIED OPERATIONAL MONOCHROME
+       Gabungan dari: flat-scary (strict 0px), light (calibrated radius),
+       company-profile (landing page + sandbox).
+       Tema: monokrom + semantic minimal (danger/success/warning).
+       Radius operasional: 6px / 8px / 10px. Mendukung dark & light mode.
+       ========================================================================== */
+    :root {
+      /* Surfaces (dark default) */
+      --bg-void: #000000;
+      --bg-surface: #0A0A0A;
+      --bg-elevated: #121212;
+      --bg-hover: #1A1A1A;
+      --border-hairline: #222222;
+      --border-focus: #484848;
+
+      /* Text */
+      --text-white: #FFFFFF;
+      --text-primary: #F2F2F2;
+      --text-muted: #A3A3A3;
+      --text-subtle: #737373;
+
+      /* Radius operasional (anti-slop) */
+      --radius-sm: 6px;   /* badge, checkbox, kbd, tag */
+      --radius-md: 8px;   /* button, input, tab, select */
+      --radius-lg: 10px;  /* card, panel, modal, sheet */
+
+      /* Typography */
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Motion */
+      --ease-crisp: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-fast: 120ms;
+      --dur-base: 200ms;
+
+      /* Semantic (satu-satunya non-monokrom) */
+      --color-danger: #E5484D;
+      --color-danger-soft: rgba(229, 72, 77, 0.12);
+      --color-success: #30A46C;
+      --color-success-soft: rgba(48, 164, 108, 0.12);
+      --color-warning: #F5A623;
+      --color-warning-soft: rgba(245, 166, 35, 0.12);
+    }
+
+    /* Light mode override */
+    html[data-theme="light"] {
+      --bg-void: #FFFFFF;
+      --bg-surface: #F7F7F7;
+      --bg-elevated: #EEEEEE;
+      --bg-hover: #E5E5E5;
+      --border-hairline: #D4D4D4;
+      --border-focus: #737373;
+      --text-white: #000000;
+      --text-primary: #171717;
+      --text-muted: #525252;
+      --text-subtle: #737373;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: var(--text-white); color: var(--bg-void); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-void); }
+    ::-webkit-scrollbar-thumb { background: var(--border-hairline); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); }
+
+    /* Focus visible (a11y) */
+    :focus { outline: none; }
+    :focus-visible {
+      outline: 2px solid var(--text-white);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute; left: -9999px; top: 0;
+      background: var(--text-white); color: var(--bg-void);
+      padding: 8px 12px; border-radius: var(--radius-md);
+      z-index: 1000; font-weight: 600;
+    }
+    .skip-link:focus { left: 12px; top: 12px; }
+
+    /* Layout */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .section-block { padding: 64px 0; border-top: 1px solid var(--border-hairline); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .section-num { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--text-subtle); text-transform: uppercase; }
+    .section-title { margin: 4px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-white); }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg-void) 80%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-white); }
+    .brand-mark { width: 22px; height: 22px; border: 1px solid var(--border-hairline); display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; border-radius: var(--radius-sm); }
+    .header-nav { display: flex; gap: 4px; align-items: center; }
+    .header-nav a { color: var(--text-muted); text-decoration: none; font-size: 13px; padding: 6px 10px; border-radius: var(--radius-md); transition: color var(--dur-fast), background var(--dur-fast); }
+    .header-nav a:hover { color: var(--text-white); background: var(--bg-hover); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 36px; padding: 0 14px;
+      font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border-hairline); border-radius: var(--radius-md);
+      background: var(--bg-surface); color: var(--text-primary);
+      cursor: pointer; transition: all var(--dur-fast) var(--ease-crisp);
+      user-select: none;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-focus); color: var(--text-white); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--text-white); color: var(--bg-void); border-color: var(--text-white); }
+    .btn-primary:hover { background: var(--text-primary); }
+    .btn-ghost { background: transparent; border-color: transparent; }
+    .btn-ghost:hover { background: var(--bg-hover); border-color: var(--border-hairline); }
+    .btn-outline { background: transparent; }
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+    .btn-xs { height: 24px; padding: 0 8px; font-size: 11px; }
+    .btn-dashed { border-style: dashed; border-color: var(--text-subtle); }
+    .btn-danger { background: var(--color-danger); color: #fff; border-color: var(--color-danger); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Segmented tabs */
+    .seg { display: inline-flex; border: 1px solid var(--border-hairline); border-radius: var(--radius-md); overflow: hidden; }
+    .seg-btn { padding: 6px 12px; font-size: 12px; font-weight: 600; background: transparent; color: var(--text-muted); border: none; cursor: pointer; transition: all var(--dur-fast); }
+    .seg-btn.active { background: var(--text-white); color: var(--bg-void); }
+    .seg-btn + .seg-btn { border-left: 1px solid var(--border-hairline); }
+
+    /* Switch */
+    .kanso-switch { position: relative; width: 36px; height: 20px; background: var(--bg-elevated); border: 1px solid var(--border-hairline); border-radius: 10px; cursor: pointer; transition: background var(--dur-fast); }
+    .kanso-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: var(--text-subtle); border-radius: 50%; transition: all var(--dur-fast) var(--ease-crisp); }
+    .kanso-switch.active { background: var(--text-white); }
+    .kanso-switch.active::after { left: 18px; background: var(--bg-void); }
+
+    /* Checkbox */
+    .check-row { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+    .check-box { width: 16px; height: 16px; border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); display: grid; place-items: center; transition: all var(--dur-fast); }
+    .check-box.checked { background: var(--text-white); border-color: var(--text-white); }
+    .check-box.checked::after { content: '✓'; color: var(--bg-void); font-size: 11px; font-weight: 700; }
+    .check-label { font-size: 13px; color: var(--text-primary); }
+
+    /* Input */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.02em; }
+    .field-hint { font-size: 11px; color: var(--text-subtle); }
+    .field-error { font-size: 11px; color: var(--color-danger); }
+    .kanso-input {
+      height: 36px; padding: 0 12px;
+      font-family: var(--font-sans); font-size: 13px;
+      background: var(--bg-surface); color: var(--text-primary);
+      border: 1px solid var(--border-hairline); border-radius: var(--radius-md);
+      transition: border-color var(--dur-fast), background var(--dur-fast);
+    }
+    .kanso-input::placeholder { color: var(--text-subtle); }
+    .kanso-input:focus { border-color: var(--border-focus); background: var(--bg-elevated); }
+    .kanso-input.has-icon { padding-left: 34px; }
+    .input-wrap { position: relative; }
+    .input-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-subtle); pointer-events: none; }
+    textarea.kanso-input { height: auto; padding: 10px 12px; resize: vertical; min-height: 80px; }
+
+    /* Custom select */
+    .kanso-select { position: relative; display: inline-block; min-width: 220px; }
+    .kanso-select-trigger {
+      width: 100%; height: 36px; padding: 0 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg-surface); color: var(--text-primary);
+      border: 1px solid var(--border-hairline); border-radius: var(--radius-md);
+      font-family: var(--font-sans); font-size: 13px; cursor: pointer;
+      transition: border-color var(--dur-fast);
+    }
+    .kanso-select-trigger:hover { border-color: var(--border-focus); }
+    .kanso-select-value { display: flex; align-items: center; gap: 8px; }
+    .kanso-select-code { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); background: var(--bg-elevated); padding: 2px 6px; border-radius: var(--radius-sm); }
+    .kanso-select-chevron { width: 14px; height: 14px; color: var(--text-subtle); transition: transform var(--dur-fast); }
+    .kanso-select.open .kanso-select-chevron { transform: rotate(180deg); }
+    .kanso-select-popover {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+      background: var(--bg-elevated); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg); padding: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+      display: none; z-index: 60;
+    }
+    .kanso-select.open .kanso-select-popover { display: block; animation: popIn var(--dur-fast) var(--ease-crisp); }
+    @keyframes popIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    .kanso-select-search-wrap { display: flex; align-items: center; padding: 4px 6px; border-bottom: 1px solid var(--border-hairline); margin-bottom: 4px; }
+    .kanso-select-search { flex: 1; background: transparent; border: none; color: var(--text-primary); font-family: var(--font-sans); font-size: 12px; outline: none; }
+    .kanso-select-search::placeholder { color: var(--text-subtle); }
+    .kanso-select-list { max-height: 220px; overflow-y: auto; }
+    .kanso-select-option {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: var(--radius-md); cursor: pointer;
+      font-size: 13px; color: var(--text-primary); transition: background var(--dur-fast);
+    }
+    .kanso-select-option:hover, .kanso-select-option.highlighted { background: var(--bg-hover); }
+    .kanso-select-option.selected { color: var(--text-white); font-weight: 600; }
+    .kanso-select-option.disabled { opacity: 0.4; cursor: not-allowed; }
+    .kanso-select-empty { padding: 12px; text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); }
+    .kanso-select-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-white); }
+
+    /* Stepper */
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-hairline); border-radius: var(--radius-md); overflow: hidden; }
+    .stepper-btn { width: 32px; height: 32px; background: transparent; color: var(--text-primary); border: none; cursor: pointer; font-size: 16px; transition: background var(--dur-fast); }
+    .stepper-btn:hover { background: var(--bg-hover); }
+    .stepper-val { min-width: 44px; text-align: center; font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--text-white); }
+
+    /* PIN 4-digit */
+    .pin-group { display: flex; gap: 8px; }
+    .pin-box {
+      width: 44px; height: 44px; text-align: center;
+      font-family: var(--font-mono); font-size: 16px; font-weight: 600;
+      background: var(--bg-surface); color: var(--text-white);
+      border: 1px solid var(--border-hairline); border-radius: var(--radius-md);
+      outline: none; transition: border-color var(--dur-fast);
+    }
+    .pin-box:focus { border-color: var(--border-focus); background: var(--bg-elevated); }
+
+    /* List rows (wireframe style) */
+    .list-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border: 1px solid var(--border-hairline); border-radius: var(--radius-md);
+      background: var(--bg-surface); margin-bottom: 8px;
+    }
+    .list-row-title { font-size: 13px; font-weight: 600; color: var(--text-white); }
+    .list-row-meta { font-size: 11px; color: var(--text-subtle); font-family: var(--font-mono); }
+    .list-row-actions { display: flex; gap: 6px; }
+
+    /* Card */
+    .card { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); padding: 20px; }
+    .card-title { font-size: 15px; font-weight: 600; color: var(--text-white); margin: 0 0 4px; }
+    .card-desc { font-size: 13px; color: var(--text-muted); margin: 0; }
+
+    /* Badge */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.04em; border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); color: var(--text-muted); background: var(--bg-elevated); text-transform: uppercase; }
+    .badge-danger { color: var(--color-danger); border-color: var(--color-danger); background: var(--color-danger-soft); }
+    .badge-success { color: var(--color-success); border-color: var(--color-success); background: var(--color-success-soft); }
+    .badge-warning { color: var(--color-warning); border-color: var(--color-warning); background: var(--color-warning-soft); }
+
+    /* Vital strip */
+    .vital-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border-hairline); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); overflow: hidden; }
+    .vital-cell { background: var(--bg-surface); padding: 16px; }
+    .vital-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: var(--text-subtle); text-transform: uppercase; }
+    .vital-val { font-size: 22px; font-weight: 700; color: var(--text-white); letter-spacing: -0.02em; margin-top: 4px; }
+
+    /* Timeline */
+    .timeline { display: flex; flex-direction: column; gap: 0; }
+    .timeline-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-hairline); }
+    .timeline-item:last-child { border-bottom: none; }
+    .timeline-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-subtle); margin-top: 6px; flex-shrink: 0; }
+    .timeline-dot.active { background: var(--text-white); }
+    .timeline-body { flex: 1; }
+    .timeline-title { font-size: 13px; font-weight: 600; color: var(--text-white); }
+    .timeline-meta { font-size: 11px; color: var(--text-subtle); font-family: var(--font-mono); }
+
+    /* Kbd */
+    .kbd { display: inline-flex; align-items: center; padding: 2px 6px; font-family: var(--font-mono); font-size: 10px; border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); color: var(--text-subtle); background: var(--bg-elevated); }
+
+    /* Alert / banner */
+    .alert { display: flex; gap: 10px; padding: 12px 14px; border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); background: var(--bg-surface); font-size: 13px; }
+    .alert-danger { border-color: var(--color-danger); background: var(--color-danger-soft); color: var(--color-danger); }
+    .alert-success { border-color: var(--color-success); background: var(--color-success-soft); color: var(--color-success); }
+    .alert-warning { border-color: var(--color-warning); background: var(--color-warning-soft); color: var(--color-warning); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--text-white); color: var(--bg-void);
+      padding: 10px 16px; border-radius: var(--radius-md);
+      font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all var(--dur-base) var(--ease-crisp); z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Backdrop + modal/sheet */
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity var(--dur-base); z-index: 80; }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal-card {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -46%);
+      width: min(460px, 92vw); background: var(--bg-elevated); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg); padding: 24px; opacity: 0; pointer-events: none;
+      transition: all var(--dur-base) var(--ease-crisp); z-index: 90;
+    }
+    .modal-card.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
+    .sheet-panel {
+      position: fixed; top: 0; right: 0; height: 100vh; width: min(380px, 92vw);
+      background: var(--bg-elevated); border-left: 1px solid var(--border-hairline);
+      transform: translateX(100%); transition: transform var(--dur-base) var(--ease-crisp);
+      z-index: 90; display: flex; flex-direction: column;
+    }
+    .sheet-panel.open { transform: translateX(0); }
+    .sheet-head { padding: 16px 20px; border-bottom: 1px solid var(--border-hairline); display: flex; align-items: center; justify-content: space-between; }
+    .sheet-body { padding: 20px; overflow-y: auto; flex: 1; }
+
+    /* Quick menu */
+    .quick-panel {
+      position: fixed; top: 12vh; left: 50%; transform: translateX(-50%) scale(0.98);
+      width: min(560px, 92vw); background: var(--bg-elevated); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg); opacity: 0; pointer-events: none;
+      transition: all var(--dur-base) var(--ease-crisp); z-index: 95;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    }
+    .quick-panel.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) scale(1); }
+    .quick-input { width: 100%; height: 44px; padding: 0 16px; background: transparent; border: none; border-bottom: 1px solid var(--border-hairline); color: var(--text-primary); font-family: var(--font-sans); font-size: 14px; outline: none; }
+    .quick-list { max-height: 320px; overflow-y: auto; padding: 6px; }
+    .quick-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--radius-md); cursor: pointer; font-size: 13px; }
+    .quick-item:hover, .quick-item.highlighted { background: var(--bg-hover); }
+
+    /* Code drawer */
+    .code-toggle-btn { background: transparent; border: 1px solid var(--border-hairline); color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; padding: 4px 8px; border-radius: var(--radius-sm); cursor: pointer; transition: all var(--dur-fast); }
+    .code-toggle-btn:hover { color: var(--text-white); border-color: var(--border-focus); }
+    .code-toggle-btn.active { color: var(--text-white); background: var(--bg-hover); }
+    .code-drawer { display: none; margin-top: 12px; border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); overflow: hidden; }
+    .code-drawer.open { display: block; animation: popIn var(--dur-fast) var(--ease-crisp); }
+    .code-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-surface); border-bottom: 1px solid var(--border-hairline); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: var(--text-subtle); }
+    .code-drawer pre { margin: 0; padding: 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: var(--text-primary); background: var(--bg-void); overflow-x: auto; white-space: pre; }
+
+    /* Grid helpers */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .token-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .token-card { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 10px; cursor: pointer; text-align: left; transition: border-color var(--dur-fast); }
+    .token-card:hover { border-color: var(--border-focus); }
+    .token-swatch { height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-hairline); margin-bottom: 8px; }
+    .token-meta { display: flex; flex-direction: column; gap: 2px; }
+    .token-name { font-size: 12px; font-weight: 600; color: var(--text-white); }
+    .token-hex { font-family: var(--font-mono); font-size: 10px; color: var(--text-subtle); }
+
+    /* Hero */
+    .hero { padding: 48px 0 24px; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--border-hairline); border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: var(--text-muted); text-transform: uppercase; }
+    .hero h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 16px 0 12px; color: var(--text-white); }
+    .hero p { font-size: 15px; color: var(--text-muted); max-width: 640px; }
+
+    /* Feature grid */
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .feature-card { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); padding: 20px; }
+    .feature-icon { width: 32px; height: 32px; border: 1px solid var(--border-hairline); border-radius: var(--radius-md); display: grid; place-items: center; font-family: var(--font-mono); font-size: 12px; color: var(--text-white); margin-bottom: 12px; }
+    .feature-title { font-size: 14px; font-weight: 600; color: var(--text-white); margin: 0 0 4px; }
+    .feature-desc { font-size: 12px; color: var(--text-muted); margin: 0; }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .pricing-card { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .pricing-card.featured { border-color: var(--text-white); }
+    .pricing-name { font-size: 13px; font-weight: 600; color: var(--text-white); }
+    .pricing-price { font-size: 28px; font-weight: 700; color: var(--text-white); letter-spacing: -0.02em; }
+    .pricing-price span { font-size: 12px; font-weight: 400; color: var(--text-subtle); }
+    .pricing-features { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-muted); }
+    .pricing-features li::before { content: '✓ '; color: var(--text-white); }
+
+    /* POS sandbox */
+    .pos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pos-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .pos-item { padding: 10px; border: 1px solid var(--border-hairline); border-radius: var(--radius-md); background: var(--bg-surface); cursor: pointer; font-size: 12px; color: var(--text-primary); transition: all var(--dur-fast); }
+    .pos-item:hover { border-color: var(--border-focus); background: var(--bg-hover); }
+    .pos-item-name { font-weight: 600; color: var(--text-white); }
+    .pos-item-price { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-hairline); font-size: 13px; }
+    .cart-row:last-child { border-bottom: none; }
+    .cart-total-row { display: flex; justify-content: space-between; padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--border-hairline); font-weight: 700; color: var(--text-white); }
+
+    /* Att sandbox */
+    .att-clock { font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: var(--text-white); }
+
+    /* Footer */
+    .site-footer { border-top: 1px solid var(--border-hairline); padding: 32px 0; color: var(--text-subtle); font-size: 12px; }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .pos-grid { grid-template-columns: 1fr; }
+      .vital-strip { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .pricing-grid, .feature-grid { grid-template-columns: 1fr; }
+      .pos-menu { grid-template-columns: 1fr; }
+      .header-nav { display: none; }
+    }
+    @media (max-width: 480px) {
+      .section-block { padding: 40px 0; }
+      .hero h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Lewati ke konten</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark">K</span>
+        <span>Kanso Design System</span>
+      </div>
+      <nav class="header-nav" aria-label="Navigasi utama">
+        <a href="#foundations">Foundations</a>
+        <a href="#controls">Controls</a>
+        <a href="#inputs">Inputs</a>
+        <a href="#data">Data</a>
+        <a href="#feedback">Feedback</a>
+        <a href="#overlays">Overlays</a>
+        <a href="#templates">Templates</a>
+      </nav>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="toggleTheme()" id="theme-btn" aria-label="Ganti tema">🌙</button>
+        <button type="button" class="btn btn-sm" onclick="openQuickMenu()">⌘K</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <span class="hero-badge">v1.0 · Monokrom Operasional</span>
+      <h1>Design system dasar yang siap dipakai</h1>
+      <p>Gabungan dari tiga prototipe UI: <strong>flat-scary</strong> (strict 0px), <strong>light</strong> (radius kalibrasi), dan <strong>company-profile</strong> (landing + sandbox). Satu set token, satu set komponen, satu bahasa.</p>
+      <div class="btn-row" style="margin-top:20px;">
+        <button type="button" class="btn btn-primary" onclick="showToast('Design system siap digunakan')">Mulai</button>
+        <button type="button" class="btn" onclick="copyText('npm install', 'Perintah disalin')">Salin perintah</button>
+      </div>
+    </section>
+
+    <!-- 01 FOUNDATIONS -->
+    <section id="foundations" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-num">01 // FOUNDATIONS</span>
+          <h2 class="section-title">Token, warna, radius, tipografi</h2>
+        </div>
+        <button type="button" class="code-toggle-btn" onclick="toggleCode('code-foundations', this)">VIEW CODE</button>
+      </div>
+      <div id="code-foundations" class="code-drawer">
+        <div class="code-drawer-head"><span>CSS TOKENS</span><button type="button" class="code-toggle-btn" onclick="copyText(document.getElementById('tokencss').textContent, 'Token CSS disalin')">COPY</button></div>
+        <pre id="tokencss">:root {
+  --bg-void: #000000; --bg-surface: #0A0A0A; --bg-elevated: #121212; --bg-hover: #1A1A1A;
+  --border-hairline: #222222; --border-focus: #484848;
+  --text-white: #FFFFFF; --text-primary: #F2F2F2; --text-muted: #A3A3A3; --text-subtle: #737373;
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --ease-crisp: cubic-bezier(0.22, 1, 0.36, 1);
+}</pre>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <span class="section-num">SURFACES</span>
+      </div>
+      <div class="token-grid" style="margin-bottom:20px;">
+        <button type="button" class="token-card" onclick="copyText('#000000','Copied #000000')"><div class="token-swatch" style="background:#000000;"></div><div class="token-meta"><span class="token-name">Void</span><span class="token-hex">#000000</span></div></button>
+        <button type="button" class="token-card" onclick="copyText('#0A0A0A','Copied #0A0A0A')"><div class="token-swatch" style="background:#0A0A0A;"></div><div class="token-meta"><span class="token-name">Surface</span><span class="token-hex">#0A0A0A</span></div></button>
+        <button type="button" class="token-card" onclick="copyText('#121212','Copied #121212')"><div class="token-swatch" style="background:#121212;"></div><div class="token-meta"><span class="token-name">Elevated</span><span class="token-hex">#121212</span></div></button>
+        <button type="button" class="token-card" onclick="copyText('#1A1A1A','Copied #1A1A1A')"><div class="token-swatch" style="background:#1A1A1A;"></div><div class="token-meta"><span class="token-name">Hover</span><span class="token-hex">#1A1A1A</span></div></button>
+        <button type="button" class="token-card" onclick="copyText('#222222','Copied #222222')"><div class="token-swatch" style="background:#222222;"></div><div class="token-meta"><span class="token-name">Hairline</span><span class="token-hex">#222222</span></div></button>
+        <button type="button" class="token-card" onclick="copyText('#484848','Copied #484848')"><div class="token-swatch" style="background:#484848;"></div><div class="token-meta"><span class="token-name">Focus</span><span class="token-hex">#484848</span></div></button>
+      </div>
+
+      <div style="margin-bottom:12px;"><span class="section-num">SEMANTIC (SATU-SATUNYA NON-MONOKROM)</span></div>
+      <div class="token-grid" style="margin-bottom:20px;">
+        <button type="button" class="token-card" onclick="copyText('#E5484D','Copied #E5484D')"><div class="token-swatch" style="background:#E5484D;"></div><div class="token-meta"><span class="token-name">Danger</span><span class="token-hex">#E5484D</span></div></button>
+        <button type="button" class="token-card" onclick="copyText('#30A46C','Copied #30A46C')"><div class="token-swatch" style="background:#30A46C;"></div><div class="token-meta"><span class="token-name">Success</span><span class="token-hex">#30A46C</span></div></button>
+        <button type="button" class="token-card" onclick="copyText('#F5A623','Copied #F5A623')"><div class="token-swatch" style="background:#F5A623;"></div><div class="token-meta"><span class="token-name">Warning</span><span class="token-hex">#F5A623</span></div></button>
+      </div>
+
+      <div style="margin-bottom:12px;"><span class="section-num">RADIUS OPERASIONAL</span></div>
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card" style="border-radius:var(--radius-sm);"><div class="card-title">radius-sm · 6px</div><div class="card-desc">Badge, checkbox, kbd, tag</div></div>
+        <div class="card" style="border-radius:var(--radius-md);"><div class="card-title">radius-md · 8px</div><div class="card-desc">Button, input, tab, select</div></div>
+        <div class="card" style="border-radius:var(--radius-lg);"><div class="card-title">radius-lg · 10px</div><div class="card-desc">Card, panel, modal, sheet</div></div>
+      </div>
+
+      <div style="margin-bottom:12px;"><span class="section-num">TIPOGRAFI</span></div>
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:24px; font-weight:700; letter-spacing:-0.02em; color:var(--text-white);">Plus Jakarta Sans · 24px / 700</div>
+        <div style="font-size:15px; color:var(--text-primary); margin-top:6px;">Body text 15px / 400 — nyaman dibaca seharian.</div>
+        <div style="font-family:var(--font-mono); font-size:12px; color:var(--text-subtle); margin-top:6px;">JetBrains Mono · metadata, kode, hex, timestamp.</div>
+      </div>
+    </section>
+
+    <!-- 02 CONTROLS -->
+    <section id="controls" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-num">02 // CONTROLS</span>
+          <h2 class="section-title">Tombol, tab, sakelar, checkbox</h2>
+        </div>
+        <button type="button" class="code-toggle-btn" onclick="toggleCode('code-controls', this)">VIEW CODE</button>
+      </div>
+      <div id="code-controls" class="code-drawer">
+        <div class="code-drawer-head"><span>HTML</span><button type="button" class="code-toggle-btn" onclick="copyText('<button class=&quot;btn btn-primary&quot;>Simpan</button>', 'Disalin')">COPY</button></div>
+        <pre>&lt;button class="btn btn-primary"&gt;Simpan&lt;/button&gt;
+&lt;button class="btn"&gt;Batal&lt;/button&gt;
+&lt;button class="btn btn-ghost"&gt;Tautan&lt;/button&gt;
+&lt;button class="btn btn-sm"&gt;Kecil&lt;/button&gt;
+&lt;button class="btn btn-danger"&gt;Hapus&lt;/button&gt;</pre>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <h3 class="card-title" style="margin-bottom:12px;">Variasi tombol</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary">Simpan</button>
+          <button type="button" class="btn">Batal</button>
+          <button type="button" class="btn btn-ghost">Tautan</button>
+          <button type="button" class="btn btn-outline">Outline</button>
+          <button type="button" class="btn btn-sm">Kecil</button>
+          <button type="button" class="btn btn-xs">XS</button>
+          <button type="button" class="btn btn-dashed">Dashed</button>
+          <button type="button" class="btn btn-danger">Hapus</button>
+          <button type="button" class="btn" disabled>Disabled</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:12px;">Segmented tabs</h3>
+          <div class="seg" role="tablist">
+            <button type="button" class="seg-btn active" onclick="selectSegment(this,'Hari ini')">Hari ini</button>
+            <button type="button" class="seg-btn" onclick="selectSegment(this,'Minggu')">Minggu</button>
+            <button type="button" class="seg-btn" onclick="selectSegment(this,'Bulan')">Bulan</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:12px;">Sakelar &amp; checkbox</h3>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="kanso-switch" onclick="toggleSwitch(this,'Notifikasi')" role="switch" aria-checked="false" tabindex="0"></div>
+              <span class="check-label">Notifikasi email</span>
+            </div>
+            <label class="check-row"><div class="check-box" onclick="toggleCheck(this)" role="checkbox" aria-checked="false" tabindex="0"></div><span class="check-label">Saya setuju dengan syarat</span></label>
+            <label class="check-row"><div class="check-box checked" onclick="toggleCheck(this)" role="checkbox" aria-checked="true" tabindex="0"></div><span class="check-label">Aktifkan sinkronisasi</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 INPUTS -->
+    <section id="inputs" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-num">03 // INPUTS</span>
+          <h2 class="section-title">Input, select, stepper, field</h2>
+        </div>
+        <button type="button" class="code-toggle-btn" onclick="toggleCode('code-inputs', this)">VIEW CODE</button>
+      </div>
+      <div id="code-inputs" class="code-drawer">
+        <div class="code-drawer-head"><span>HTML</span><button type="button" class="code-toggle-btn" onclick="copyText('input', 'Disalin')">COPY</button></div>
+        <pre>&lt;div class="field"&gt;
+  &lt;label class="field-label"&gt;Email&lt;/label&gt;
+  &lt;input class="kanso-input" type="email" placeholder="nama@usaha.id" /&gt;
+  &lt;span class="field-hint"&gt;Kami tidak akan membagikan email Anda.&lt;/span&gt;
+&lt;/div&gt;</pre>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="field" style="margin-bottom:12px;">
+            <label class="field-label">Nama usaha</label>
+            <input type="text" class="kanso-input" placeholder="Contoh: Kopi Kanso Renon" />
+          </div>
+          <div class="field" style="margin-bottom:12px;">
+            <label class="field-label">Email</label>
+            <div class="input-wrap">
+              <span class="input-icon">@</span>
+              <input type="email" class="kanso-input has-icon" placeholder="nama@usaha.id" />
+            </div>
+            <span class="field-hint">Kami tidak akan membagikan email Anda.</span>
+          </div>
+          <div class="field">
+            <label class="field-label">Catatan</label>
+            <textarea class="kanso-input" placeholder="Tulis catatan..."></textarea>
+            <span class="field-error">Catatan wajib diisi.</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="field" style="margin-bottom:12px;">
+            <label class="field-label">Shift aktif</label>
+            <div id="select-shift"></div>
+          </div>
+          <div class="field" style="margin-bottom:12px;">
+            <label class="field-label">Kategori menu</label>
+            <div id="select-category"></div>
+          </div>
+          <div class="field">
+            <label class="field-label">Jumlah porsi</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" onclick="updateStepper(-1)">−</button>
+              <span class="stepper-val" id="qty-value">2 porsi</span>
+              <button type="button" class="stepper-btn" onclick="updateStepper(1)">+</button>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label class="field-label">PIN 4 digit</label>
+            <div class="pin-group">
+              <input class="pin-box" maxlength="1" inputmode="numeric" />
+              <input class="pin-box" maxlength="1" inputmode="numeric" />
+              <input class="pin-box" maxlength="1" inputmode="numeric" />
+              <input class="pin-box" maxlength="1" inputmode="numeric" />
+            </div>
+            <span class="field-hint">Untuk otorisasi kasir.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 DATA -->
+    <section id="data" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-num">04 // DATA DISPLAY</span>
+          <h2 class="section-title">Card, badge, vital strip, timeline, alert</h2>
+        </div>
+        <button type="button" class="code-toggle-btn" onclick="toggleCode('code-data', this)">VIEW CODE</button>
+      </div>
+      <div id="code-data" class="code-drawer">
+        <div class="code-drawer-head"><span>HTML</span><button type="button" class="code-toggle-btn" onclick="copyText('card', 'Disalin')">COPY</button></div>
+        <pre>&lt;div class="card"&gt;
+  &lt;h3 class="card-title"&gt;Judul&lt;/h3&gt;
+  &lt;p class="card-desc"&gt;Deskripsi singkat.&lt;/p&gt;
+&lt;/div&gt;</pre>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h3 class="card-title">Ringkasan harian</h3>
+          <p class="card-desc" style="margin-bottom:12px;">Penjualan, transaksi, dan pelanggan.</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge">Draft</span>
+            <span class="badge badge-success">Aktif</span>
+            <span class="badge badge-warning">Pending</span>
+            <span class="badge badge-danger">Gagal</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Pintasan</h3>
+          <p class="card-desc" style="margin-bottom:12px;">Tekan <span class="kbd">Ctrl</span> + <span class="kbd">K</span> untuk palet perintah.</p>
+          <div class="alert alert-success">Sinkronisasi berhasil.</div>
+        </div>
+      </div>
+
+      <div class="vital-strip" style="margin-bottom:16px;">
+        <div class="vital-cell">
+          <div class="vital-label">Latensi</div>
+          <div class="vital-val" id="vital-latency">11.4<span style="font-size:13px; color:var(--text-subtle); margin-left:4px;">ms</span></div>
+        </div>
+        <div class="vital-cell">
+          <div class="vital-label">Throughput</div>
+          <div class="vital-val" id="vital-throughput">1.48<span style="font-size:13px; color:var(--text-subtle); margin-left:4px;">k/s</span></div>
+        </div>
+        <div class="vital-cell">
+          <div class="vital-label">Uptime</div>
+          <div class="vital-val">99.9<span style="font-size:13px; color:var(--text-subtle); margin-left:4px;">%</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:12px;">Linimasa aktivitas</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot active"></div>
+            <div class="timeline-body">
+              <div class="timeline-title">Shift pagi dimulai</div>
+              <div class="timeline-meta">08:00 · Kasir A</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <div class="timeline-title">Transaksi #1042</div>
+              <div class="timeline-meta">09:12 · Rp 45.000</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <div class="timeline-title">Sinkronisasi selesai</div>
+              <div class="timeline-meta">09:30 · sistem</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3 class="card-title" style="margin-bottom:12px;">List rows (POS item / log)</h3>
+        <div class="list-row">
+          <div><div class="list-row-title">Espresso</div><div class="list-row-meta">Rp 18.000 · 2x</div></div>
+          <div class="list-row-actions"><button type="button" class="btn btn-xs">Edit</button><button type="button" class="btn btn-xs btn-danger">Hapus</button></div>
+        </div>
+        <div class="list-row">
+          <div><div class="list-row-title">Masuk shift</div><div class="list-row-meta">08:00 · Kasir A</div></div>
+          <span class="badge badge-success">Aktif</span>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:16px;">
+        <div class="alert alert-danger">Koneksi terputus.</div>
+        <div class="alert alert-warning">Stok menipis.</div>
+        <div class="alert">Info netral.</div>
+      </div>
+    </section>
+
+    <!-- 05 FEEDBACK -->
+    <section id="feedback" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-num">05 // FEEDBACK</span>
+          <h2 class="section-title">Toast, notifikasi, progress</h2>
+        </div>
+        <button type="button" class="code-toggle-btn" onclick="toggleCode('code-feedback', this)">VIEW CODE</button>
+      </div>
+      <div id="code-feedback" class="code-drawer">
+        <div class="code-drawer-head"><span>JS</span><button type="button" class="code-toggle-btn" onclick="copyText('showToast(\'Tersimpan\')', 'Disalin')">COPY</button></div>
+        <pre>showToast('Perubahan tersimpan');</pre>
+      </div>
+      <div class="card">
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="showToast('Perubahan tersimpan')">Toast sukses</button>
+          <button type="button" class="btn btn-danger" onclick="showToast('Gagal menyimpan')">Toast gagal</button>
+          <button type="button" class="btn" onclick="openSheet()">Buka sheet</button>
+          <button type="button" class="btn" onclick="openDialog()">Buka dialog</button>
+          <button type="button" class="btn" onclick="openQuickMenu()">Quick menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 OVERLAYS -->
+    <section id="overlays" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-num">06 // OVERLAYS</span>
+          <h2 class="section-title">Modal, sheet, quick menu</h2>
+        </div>
+        <button type="button" class="code-toggle-btn" onclick="toggleCode('code-overlays', this)">VIEW CODE</button>
+      </div>
+      <div id="code-overlays" class="code-drawer">
+        <div class="code-drawer-head"><span>JS</span><button type="button" class="code-toggle-btn" onclick="copyText('openDialog()', 'Disalin')">COPY</button></div>
+        <pre>openDialog();   // buka dialog konfirmasi
+openSheet();    // buka sheet samping
+openQuickMenu();// buka quick menu (Ctrl+K)</pre>
+      </div>
+      <p class="card-desc">Lihat bagian Feedback untuk tombol demo, atau tekan <span class="kbd">Ctrl</span>+<span class="kbd">K</span>.</p>
+    </section>
+
+    <!-- 07 TEMPLATES -->
+    <section id="templates" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-num">07 // PAGE TEMPLATES</span>
+          <h2 class="section-title">Landing page &amp; sandbox POS</h2>
+        </div>
+        <button type="button" class="code-toggle-btn" onclick="toggleCode('code-templates', this)">VIEW CODE</button>
+      </div>
+      <div id="code-templates" class="code-drawer">
+        <div class="code-drawer-head"><span>NOTE</span><button type="button" class="code-toggle-btn" onclick="copyText('Template landing + sandbox POS/absensi', 'Disalin')">COPY</button></div>
+        <pre>Contoh penggunaan komponen di atas dalam satu halaman nyata.</pre>
+      </div>
+
+      <!-- Landing mini -->
+      <div class="card" style="margin-bottom:16px;">
+        <span class="hero-badge">Kanso · Kasir &amp; Absensi</span>
+        <h3 style="font-size:22px; font-weight:700; margin:10px 0 6px; color:var(--text-white); letter-spacing:-0.02em;">Satu alur kerja ringkas untuk operasional harian</h3>
+        <p class="card-desc" style="margin-bottom:12px;">Kasir kilat, absensi tanpa ribet, laporan jernih.</p>
+        <div class="feature-grid" style="margin-bottom:12px;">
+          <div class="feature-card"><div class="feature-icon">01</div><h4 class="feature-title">Kasir Kilat</h4><p class="feature-desc">Transaksi cepat dengan pencarian menu.</p></div>
+          <div class="feature-card"><div class="feature-icon">02</div><h4 class="feature-title">Absensi Tanpa Ribet</h4><p class="feature-desc">Clock in/out satu ketuk.</p></div>
+          <div class="feature-card"><div class="feature-icon">03</div><h4 class="feature-title">Laporan Jernih</h4><p class="feature-desc">Ringkasan harian otomatis.</p></div>
+        </div>
+        <div class="pricing-grid">
+          <div class="pricing-card">
+            <div class="pricing-name">Starter</div>
+            <div class="pricing-price">Rp 99k<span>/bln</span></div>
+            <ul class="pricing-features"><li>1 kasir</li><li>Absensi dasar</li><li>Laporan harian</li></ul>
+            <button type="button" class="btn" onclick="openSignup('Starter')">Pilih</button>
+          </div>
+          <div class="pricing-card featured">
+            <div class="pricing-name">Tumbuh</div>
+            <div class="pricing-price">Rp 249k<span>/bln</span></div>
+            <ul class="pricing-features"><li>5 kasir</li><li>Absensi + shift</li><li>Laporan lengkap</li></ul>
+            <button type="button" class="btn btn-primary" onclick="openSignup('Tumbuh')">Pilih</button>
+          </div>
+          <div class="pricing-card">
+            <div class="pricing-name">Cabang</div>
+            <div class="pricing-price">Rp 599k<span>/bln</span></div>
+            <ul class="pricing-features"><li>Multi-cabang</li><li>API akses</li><li>Support prioritas</li></ul>
+            <button type="button" class="btn" onclick="openSignup('Cabang')">Pilih</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- POS sandbox -->
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:12px;">Sandbox POS (live)</h3>
+        <div class="pos-grid">
+          <div>
+            <div class="section-num" style="margin-bottom:8px;">MENU</div>
+            <div class="pos-menu" id="pos-menu"></div>
+          </div>
+          <div>
+            <div class="section-num" style="margin-bottom:8px;">KERANJANG</div>
+            <div id="cart-items"></div>
+            <div class="cart-total-row"><span>Total</span><span id="cart-total" class="mono">Rp 0</span></div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-primary" onclick="checkout()">Bayar</button>
+              <button type="button" class="btn" onclick="clearCart()">Kosongkan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance sandbox -->
+      <div class="card" style="margin-top:16px;">
+        <h3 class="card-title" style="margin-bottom:12px;">Sandbox Absensi (live)</h3>
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="att-clock" id="sandbox-clock">--:--</div>
+          <span class="badge" id="shift-status-badge">Belum masuk</span>
+          <button type="button" class="btn btn-primary" id="btn-clock-action" onclick="toggleClockIn()">Catat Masuk</button>
+        </div>
+        <div class="timeline" id="att-timeline"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Kanso Design System · monokrom operasional · v1.0</div>
+  </footer>
+
+  <!-- OVERLAY ELEMENTS -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Tersimpan</div>
+
+  <div id="sheet-backdrop" class="backdrop" onclick="closeSheet()"></div>
+  <aside id="sheet-panel" class="sheet-panel" aria-label="Detail pesanan">
+    <div class="sheet-head"><h3 style="margin:0; font-size:15px; font-weight:600; color:var(--text-white);">Detail pesanan</h3><button type="button" class="btn btn-sm btn-ghost" onclick="closeSheet()">Tutup</button></div>
+    <div class="sheet-body">
+      <p class="card-desc">Contoh sheet samping untuk detail item, filter, atau pengaturan cepat.</p>
+      <div class="field" style="margin-top:12px;"><label class="field-label">Catatan</label><input type="text" class="kanso-input" placeholder="Tambah catatan..." /></div>
+    </div>
+  </aside>
+
+  <div id="dialog-backdrop" class="backdrop" onclick="if(event.target===this) closeDialog()"></div>
+  <div id="dialog-card" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <h3 id="dialog-title" style="margin:0 0 6px; font-size:17px; font-weight:600; color:var(--text-white);">Yakin ingin menutup shift sekarang?</h3>
+    <p class="card-desc" style="margin-bottom:16px;">Tindakan ini akan menyegel ledger dan tidak bisa dibatalkan.</p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-danger" onclick="closeDialog(); showToast('Shift ditutup')">Ya, tutup shift</button>
+      <button type="button" class="btn" onclick="closeDialog()">Batal</button>
+    </div>
+  </div>
+
+  <div id="quick-backdrop" class="backdrop" onclick="if(event.target===this) closeQuickMenu()"></div>
+  <div id="quick-panel" class="quick-panel">
+    <input type="text" id="quick-input" class="quick-input" placeholder="Ketik tujuan atau tindakan..." oninput="filterQuickMenu()" />
+    <div id="quick-list" class="quick-list"></div>
+  </div>
+
+  <div id="signup-backdrop" class="backdrop" onclick="if(event.target===this) closeSignup()"></div>
+  <div id="signup-modal" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+    <span id="modal-plan-tag" class="badge" style="margin-bottom:8px;">Paket</span>
+    <h3 id="signup-title" style="margin:0 0 12px; font-size:18px; font-weight:700; color:var(--text-white);">Buat ruang kerja</h3>
+    <div class="field" style="margin-bottom:10px;"><label class="field-label">Nama usaha</label><input id="biz-name" type="text" class="kanso-input" placeholder="Contoh: Kopi Kanso Renon" /></div>
+    <div class="field" style="margin-bottom:10px;"><label class="field-label">Email</label><input id="biz-email" type="email" class="kanso-input" placeholder="nama@usaha.id" /></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" onclick="submitSignup()">Buat</button>
+      <button type="button" class="btn" onclick="closeSignup()">Batal</button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       KANSO DESIGN SYSTEM — UNIFIED SCRIPT
+       ===================================================================== */
+
+    /* ---------- Theme ---------- */
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('kanso-theme', t);
+      const btn = document.getElementById('theme-btn');
+      if (btn) btn.textContent = t === 'dark' ? '🌙' : '☀️';
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+    (function initTheme() {
+      const saved = localStorage.getItem('kanso-theme');
+      const prefer = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      applyTheme(saved || prefer);
+    })();
+
+    /* ---------- Toast ---------- */
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    /* ---------- Clipboard ---------- */
+    function copyText(text, feedback) {
+      const done = () => showToast(feedback || 'Disalin ke clipboard');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else { fallback(); }
+      function fallback() {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { showToast('Gagal menyalin'); }
+        document.body.removeChild(ta);
+      }
+    }
+
+    /* ---------- Code drawer ---------- */
+    function toggleCode(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const isOpen = el.classList.toggle('open');
+      btn.classList.toggle('active', isOpen);
+      btn.textContent = isOpen ? 'HIDE CODE' : 'VIEW CODE';
+    }
+
+    /* ---------- Controls ---------- */
+    function toggleSwitch(el, name) {
+      const active = el.classList.toggle('active');
+      el.setAttribute('aria-checked', String(active));
+      showToast((name || 'Sakelar') + ': ' + (active ? 'AKTIF' : 'NONAKTIF'));
+    }
+    function selectSegment(el, label) {
+      el.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      showToast('Mode: ' + label);
+    }
+    function toggleCheck(el) {
+      const checked = el.classList.toggle('checked');
+      el.setAttribute('aria-checked', String(checked));
+    }
+
+    /* ---------- Stepper ---------- */
+    let stepperCount = 2;
+    function updateStepper(delta) {
+      stepperCount = Math.max(1, Math.min(99, stepperCount + delta));
+      const el = document.getElementById('qty-value');
+      if (el) el.textContent = stepperCount + ' porsi';
+    }
+
+    /* ---------- Escape helper (XSS-safe) ---------- */
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    /* ---------- KansoSelect ---------- */
+    class KansoSelect {
+      constructor(containerId, { options, value, placeholder, onChange }) {
+        this.root = document.getElementById(containerId);
+        if (!this.root) return;
+        this.options = options;
+        this.value = value;
+        this.placeholder = placeholder || 'Pilih opsi...';
+        this.onChange = onChange;
+        this.isOpen = false;
+        this.query = '';
+        this.highlightedIndex = 0;
+        this.render();
+        this.bindGlobalEvents();
+      }
+      getFilteredOptions() {
+        const q = this.query.trim().toLowerCase();
+        if (!q) return this.options;
+        return this.options.filter(o => (o.label || '').toLowerCase().includes(q) || (o.code || '').toLowerCase().includes(q));
+      }
+      render() {
+        const sel = this.options.find(o => o.value === this.value);
+        this.root.innerHTML = `
+          <button type="button" class="kanso-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="kanso-select-value">
+              ${sel ? `${sel.code ? `<span class="kanso-select-code">${esc(sel.code)}</span>` : ''}<span>${esc(sel.label)}</span>` : `<span style="color:var(--text-subtle)">${esc(this.placeholder)}</span>`}
+            </span>
+            <svg class="kanso-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4" stroke-linecap="square"/></svg>
+          </button>
+          <div class="kanso-select-popover" role="listbox">
+            <div class="kanso-select-search-wrap">
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--text-subtle); margin-right:8px;">/</span>
+              <input type="text" class="kanso-select-search" placeholder="Filter kode atau nama..." />
+            </div>
+            <div class="kanso-select-list"></div>
+          </div>`;
+        this.trigger = this.root.querySelector('.kanso-select-trigger');
+        this.popover = this.root.querySelector('.kanso-select-popover');
+        this.searchInput = this.root.querySelector('.kanso-select-search');
+        this.listEl = this.root.querySelector('.kanso-select-list');
+        this.trigger.addEventListener('click', (e) => { e.stopPropagation(); this.isOpen ? this.close() : this.open(); });
+        this.trigger.addEventListener('keydown', (e) => { if (['ArrowDown','ArrowUp','Enter',' '].includes(e.key)) { e.preventDefault(); this.open(); } });
+        this.searchInput.addEventListener('input', (e) => { this.query = e.target.value; this.highlightedIndex = 0; this.renderList(); });
+        this.searchInput.addEventListener('keydown', (e) => {
+          const f = this.getFilteredOptions();
+          if (e.key === 'ArrowDown') { e.preventDefault(); this.moveHighlight(1, f); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); this.moveHighlight(-1, f); }
+          else if (e.key === 'Enter') { e.preventDefault(); const t = f[this.highlightedIndex]; if (t && !t.disabled) this.selectOption(t.value); }
+          else if (e.key === 'Escape') { e.preventDefault(); this.close(); this.trigger.focus(); }
+        });
+        this.renderList();
+      }
+      moveHighlight(dir, filtered) {
+        if (!filtered.length) return;
+        let next = this.highlightedIndex;
+        for (let i = 0; i < filtered.length; i++) {
+          next = (next + dir + filtered.length) % filtered.length;
+          if (!filtered[next].disabled) { this.highlightedIndex = next; break; }
+        }
+        this.renderList();
+      }
+      renderList() {
+        const filtered = this.getFilteredOptions();
+        if (!filtered.length) { this.listEl.innerHTML = `<div class="kanso-select-empty">TIDAK ADA HASIL</div>`; return; }
+        this.listEl.innerHTML = filtered.map((o, idx) => {
+          const isSel = o.value === this.value;
+          const isHi = idx === this.highlightedIndex && !o.disabled;
+          return `<div class="kanso-select-option ${isSel?'selected':''} ${isHi?'highlighted':''} ${o.disabled?'disabled':''}" data-value="${esc(o.value)}" data-index="${idx}" role="option" aria-selected="${isSel}">
+            <span class="kanso-select-value">${o.code ? `<span class="kanso-select-code">${esc(o.code)}</span>` : ''}<span>${esc(o.label)}</span></span>
+            ${isSel ? '<span class="kanso-select-dot"></span>' : ''}
+          </div>`;
+        }).join('');
+        this.listEl.querySelectorAll('.kanso-select-option').forEach(item => {
+          item.addEventListener('mouseenter', () => { this.highlightedIndex = Number(item.dataset.index); this.renderList(); });
+          item.addEventListener('click', (e) => { e.stopPropagation(); const v = item.dataset.value; const o = this.options.find(x => x.value === v); if (o && !o.disabled) this.selectOption(v); });
+        });
+      }
+      selectOption(val) {
+        this.value = val;
+        this.close();
+        this.render();
+        this.trigger.focus();
+        if (this.onChange) this.onChange(val);
+      }
+      open() {
+        document.querySelectorAll('.kanso-select.open').forEach(el => { if (el !== this.root) el.classList.remove('open'); });
+        this.isOpen = true;
+        this.query = '';
+        this.searchInput.value = '';
+        const f = this.getFilteredOptions();
+        const ci = f.findIndex(o => o.value === this.value && !o.disabled);
+        this.highlightedIndex = ci >= 0 ? ci : 0;
+        this.root.classList.add('open');
+        this.trigger.setAttribute('aria-expanded', 'true');
+        this.renderList();
+        requestAnimationFrame(() => this.searchInput.focus());
+      }
+      close() {
+        this.isOpen = false;
+        this.root.classList.remove('open');
+        if (this.trigger) this.trigger.setAttribute('aria-expanded', 'false');
+      }
+      bindGlobalEvents() {
+        document.addEventListener('click', (e) => { if (this.isOpen && !this.root.contains(e.target)) this.close(); });
+      }
+    }
+
+    /* ---------- Overlays ---------- */
+    function openSheet() { document.getElementById('sheet-backdrop').classList.add('open'); document.getElementById('sheet-panel').classList.add('open'); }
+    function closeSheet() { document.getElementById('sheet-backdrop').classList.remove('open'); document.getElementById('sheet-panel').classList.remove('open'); }
+    function openDialog() { document.getElementById('dialog-backdrop').classList.add('open'); document.getElementById('dialog-card').classList.add('open'); }
+    function closeDialog() { document.getElementById('dialog-backdrop').classList.remove('open'); document.getElementById('dialog-card').classList.remove('open'); }
+    function openQuickMenu() {
+      const b = document.getElementById('quick-backdrop'); const p = document.getElementById('quick-panel'); const i = document.getElementById('quick-input');
+      b.classList.add('open'); p.classList.add('open'); i.value = ''; filterQuickMenu(); setTimeout(() => i.focus(), 10);
+    }
+    function closeQuickMenu() { document.getElementById('quick-backdrop').classList.remove('open'); document.getElementById('quick-panel').classList.remove('open'); }
+    const QUICK_ITEMS = [
+      { label: 'Lompat ke 01 // Foundations', tag: 'SECTION', run: () => location.hash = '#foundations' },
+      { label: 'Lompat ke 02 // Controls', tag: 'SECTION', run: () => location.hash = '#controls' },
+      { label: 'Lompat ke 03 // Inputs', tag: 'SECTION', run: () => location.hash = '#inputs' },
+      { label: 'Lompat ke 04 // Data', tag: 'SECTION', run: () => location.hash = '#data' },
+      { label: 'Lompat ke 07 // Templates', tag: 'SECTION', run: () => location.hash = '#templates' },
+      { label: 'Buka sheet detail', tag: 'OVERLAY', run: () => openSheet() },
+      { label: 'Buka dialog konfirmasi', tag: 'OVERLAY', run: () => openDialog() },
+      { label: 'Ganti tema', tag: 'ACTION', run: () => toggleTheme() }
+    ];
+    function filterQuickMenu() {
+      const list = document.getElementById('quick-list');
+      const q = document.getElementById('quick-input').value.trim().toLowerCase();
+      const matches = QUICK_ITEMS.filter(x => x.label.toLowerCase().includes(q) || x.tag.toLowerCase().includes(q));
+      list.innerHTML = matches.map((x, i) => `<div class="quick-item" data-idx="${i}" onclick="runQuick(${i},'${q.replace(/'/g,"\\'")}')"><span>${esc(x.label)}</span><span class="kbd">${esc(x.tag)}</span></div>`).join('');
+    }
+    function runQuick(idx, q) {
+      const matches = QUICK_ITEMS.filter(x => x.label.toLowerCase().includes(q) || x.tag.toLowerCase().includes(q));
+      closeQuickMenu();
+      if (matches[idx]) matches[idx].run();
+    }
+    function openSignup(plan) {
+      document.getElementById('modal-plan-tag').textContent = plan || 'Paket';
+      document.getElementById('signup-backdrop').classList.add('open');
+      document.getElementById('signup-modal').classList.add('open');
+    }
+    function closeSignup() { document.getElementById('signup-backdrop').classList.remove('open'); document.getElementById('signup-modal').classList.remove('open'); }
+    function submitSignup() {
+      const name = document.getElementById('biz-name').value.trim();
+      const email = document.getElementById('biz-email').value.trim();
+      if (!name || !email) { showToast('Lengkapi nama usaha dan email'); return; }
+      closeSignup(); showToast('Ruang kerja dibuat: ' + name);
+    }
+
+    /* ---------- POS sandbox ---------- */
+    const MENU = [
+      { id: 'm1', name: 'Espresso', price: 18000 },
+      { id: 'm2', name: 'Americano', price: 22000 },
+      { id: 'm3', name: 'Cappuccino', price: 28000 },
+      { id: 'm4', name: 'Croissant', price: 25000 }
+    ];
+    const cart = {};
+    function renderMenu() {
+      const el = document.getElementById('pos-menu');
+      el.innerHTML = MENU.map(m => `<button type="button" class="pos-item" onclick="addToCart('${m.id}')"><div class="pos-item-name">${esc(m.name)}</div><div class="pos-item-price">Rp ${m.price.toLocaleString('id-ID')}</div></button>`).join('');
+    }
+    function addToCart(id) {
+      const m = MENU.find(x => x.id === id);
+      if (!m) return;
+      if (!cart[id]) cart[id] = { ...m, qty: 0 };
+      cart[id].qty += 1;
+      renderCart();
+      showToast(m.name + ' ditambahkan');
+    }
+    function renderCart() {
+      const el = document.getElementById('cart-items');
+      const items = Object.values(cart);
+      if (!items.length) { el.innerHTML = `<p class="card-desc">Keranjang kosong.</p>`; document.getElementById('cart-total').textContent = 'Rp 0'; return; }
+      el.innerHTML = items.map(c => `<div class="cart-row"><span>${esc(c.name)} × ${c.qty}</span><span>Rp ${(c.price*c.qty).toLocaleString('id-ID')}</span></div>`).join('');
+      const total = items.reduce((a,c) => a + c.price*c.qty, 0);
+      document.getElementById('cart-total').textContent = 'Rp ' + total.toLocaleString('id-ID');
+    }
+    function clearCart() { for (const k in cart) delete cart[k]; renderCart(); showToast('Keranjang dikosongkan'); }
+    function checkout() {
+      const items = Object.values(cart);
+      if (!items.length) { showToast('Keranjang kosong'); return; }
+      const total = items.reduce((a,c) => a + c.price*c.qty, 0);
+      clearCart(); showToast('Pembayaran Rp ' + total.toLocaleString('id-ID') + ' berhasil');
+    }
+
+    /* ---------- Attendance sandbox ---------- */
+    let clockedIn = false;
+    const attLog = [];
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,'0');
+      const mm = String(now.getMinutes()).padStart(2,'0');
+      const el = document.getElementById('sandbox-clock');
+      if (el) el.textContent = hh + ':' + mm;
+    }
+    function toggleClockIn() {
+      clockedIn = !clockedIn;
+      const btn = document.getElementById('btn-clock-action');
+      const badge = document.getElementById('shift-status-badge');
+      const now = new Date();
+      const time = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+      if (clockedIn) {
+        btn.textContent = 'Catat Pulang Shift';
+        badge.textContent = 'Sedang shift';
+        badge.className = 'badge badge-success';
+        attLog.unshift({ title: 'Masuk shift', meta: time + ' · Kasir A', active: true });
+      } else {
+        btn.textContent = 'Catat Masuk Shift';
+        badge.textContent = 'Selesai';
+        badge.className = 'badge';
+        attLog.unshift({ title: 'Pulang shift', meta: time + ' · Kasir A', active: false });
+      }
+      renderAttTimeline();
+      showToast(clockedIn ? 'Masuk shift dicatat' : 'Pulang shift dicatat');
+    }
+    function renderAttTimeline() {
+      const el = document.getElementById('att-timeline');
+      el.innerHTML = attLog.map(l => `<div class="timeline-item"><div class="timeline-dot ${l.active?'active':''}"></div><div class="timeline-body"><div class="timeline-title">${esc(l.title)}</div><div class="timeline-meta">${esc(l.meta)}</div></div></div>`).join('') || `<p class="card-desc">Belum ada aktivitas.</p>`;
+    }
+
+    /* ---------- Vital strip live ---------- */
+    setInterval(() => {
+      const lat = document.getElementById('vital-latency');
+      const thr = document.getElementById('vital-throughput');
+      if (lat) lat.innerHTML = (10.9 + Math.random()*1.1).toFixed(1) + '<span style="font-size:13px; color:var(--text-subtle); margin-left:4px;">ms</span>';
+      if (thr) thr.innerHTML = (1.42 + Math.random()*0.14).toFixed(2) + '<span style="font-size:13px; color:var(--text-subtle); margin-left:4px;">k/s</span>';
+    }, 2600);
+
+    /* ---------- Init ---------- */
+    new KansoSelect('select-shift', {
+      value: 'SH-01',
+      options: [
+        { value: 'SH-01', code: 'SH-01', label: 'Shift Pagi (08:00 – 16:00)' },
+        { value: 'SH-02', code: 'SH-02', label: 'Shift Sore (16:00 – 00:00)' },
+        { value: 'SH-03', code: 'SH-03', label: 'Shift Malam (00:00 – 08:00)', disabled: true },
+        { value: 'SH-04', code: 'SH-04', label: 'Supervisor Override' }
+      ],
+      onChange: (v) => showToast('Shift aktif: ' + v)
+    });
+    new KansoSelect('select-category', {
+      value: 'kopi',
+      options: [
+        { value: 'kopi', code: 'KOP', label: 'Kopi & Espresso' },
+        { value: 'roti', code: 'ROT', label: 'Roti & Pastry' },
+        { value: 'minum', code: 'MIN', label: 'Minuman Dingin' },
+        { value: 'snack', code: 'SNK', label: 'Snack', disabled: true }
+      ],
+      onChange: (v) => showToast('Kategori: ' + v)
+    });
+
+    renderMenu();
+    renderCart();
+    renderAttTimeline();
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    /* ---------- Global shortcuts ---------- */
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const open = document.getElementById('quick-panel').classList.contains('open');
+        open ? closeQuickMenu() : openQuickMenu();
+      } else if (e.key === 'Escape') {
+        closeQuickMenu(); closeDialog(); closeSheet(); closeSignup();
+      }
+    });
+  </script>
+</body>
+</html>

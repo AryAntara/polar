@@ -31,6 +31,30 @@ pub async fn dispatch_email(db: &MySqlPool, to: String) -> Result<(), BoxDynErro
     Ok(())
 }
 
+/// Push a welcome email job, retrying transient failures.
+pub async fn dispatch_email_retry(
+    db: &MySqlPool,
+    to: String,
+    max_attempts: usize,
+) -> Result<(), BoxDynError> {
+    let mut last_error = None;
+
+    for attempt in 1..=max_attempts {
+        match dispatch_email(db, to.clone()).await {
+            Ok(()) => return Ok(()),
+            Err(error) => {
+                last_error = Some(error);
+                if attempt < max_attempts {
+                    tokio::time::sleep(std::time::Duration::from_millis(100 * attempt as u64))
+                        .await;
+                }
+            }
+        }
+    }
+
+    Err(last_error.expect("max_attempts is at least 1"))
+}
+
 /// Start one worker per job type. Add new workers here when adding job types.
 pub fn spawn(db: MySqlPool) -> QueueHandle {
     let shutdown = CancellationToken::new();
