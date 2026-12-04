@@ -1,4 +1,4 @@
-# a-basic
+# polar
 
 Small Axum + MySQL API with session authentication and a SvelteKit frontend in `svelte/`.
 
@@ -7,7 +7,7 @@ The goal of this repository is to stay easy to follow: one feature per module, a
 ## Requirements
 
 - Rust (edition 2024)
-- MySQL 8+
+- MySQL 8+ or MariaDB 10.11+
 - Node.js + npm (only for the frontend)
 
 ## Setup
@@ -172,10 +172,21 @@ Coding, module, API, database, and testing conventions are defined in [docs/STAN
 ```sh
 cargo fmt
 cargo check
+cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
-`cargo test` covers password hashing. Add tests next to the code they cover with `#[cfg(test)]`.
+Integration tests use `#[sqlx::test]`, which creates and drops a disposable database per test. Point it at a server where the user can `CREATE DATABASE`:
+
+```sh
+DATABASE_URL='mysql://root@127.0.0.1:3306/a_basic' cargo test
+```
+
+The suite covers password hashing, register, login success/failure, logout, `me`, cookie attributes, field validation, duplicate registration, and one end-to-end queue job. Unit tests live next to the code with `#[cfg(test)]`.
+
+## Shutdown
+
+The server handles `SIGTERM` and Ctrl+C. It stops accepting requests, finishes in-flight ones, then asks the Apalis worker and the expired-session cleanup task to stop and waits for them. Run migrations and shutdown are therefore safe during a rolling deploy.
 
 ## Current gaps
 

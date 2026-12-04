@@ -1,7 +1,10 @@
 use std::{error::Error, sync::Arc, time::Duration};
 
 use axum_login::AuthManagerLayerBuilder;
+use sqlx::MySqlPool;
 use time::Duration as TimeDuration;
+use tokio::task::JoinHandle;
+use tokio_util::sync::CancellationToken;
 use tower_sessions::{
     Expiry, SessionManagerLayer, cookie::SameSite, session_store::ExpiredDeletion,
 };
@@ -15,19 +18,54 @@ use crate::{
     state::AppState,
 };
 
-pub struct AppParts {
+/// HTTP stack built on top of a connected, migrated database.
+pub struct HttpParts {
     pub state: AppState,
     pub auth_layer: AppAuthLayer,
+    /// Kept so the caller can start the expired-session cleanup task.
+    pub session_store: MySqlStore,
+}
+
+/// Background tasks that must be stopped when the process exits.
+pub struct Background {
+    queue: queue::QueueHandle,
+    session_cleanup: SessionCleanup,
+}
+
+impl Background {
+    /// Ask every background task to finish, then wait for it.
+    pub async fn shutdown(self) {
+        self.queue.shutdown().await;
+        self.session_cleanup.shutdown().await;
+    }
 }
 
 /// Set up config, database, sessions, auth, and background workers.
-pub async fn build() -> Result<AppParts, Box<dyn Error>> {
+pub async fn build() -> Result<(HttpParts, Background), Box<dyn Error>> {
     let config = Config::parse()?;
 
     let pool = db::init_pool(&config.db_url).await?;
     db::migrate(&pool).await?;
     tracing::info!("Database connection ready");
 
+    let parts = build_http(pool.clone(), config).await?;
+    let session_cleanup = SessionCleanup::spawn(parts.session_store.clone());
+    let queue = queue::spawn(pool);
+
+    Ok((
+        parts,
+        Background {
+            queue,
+            session_cleanup,
+        },
+    ))
+}
+
+/// Build the HTTP stack for an already-connected and migrated database.
+///
+/// Integration tests call this directly with a disposable `sqlx::test` pool,
+/// so they share the exact same session and auth wiring as production.
+pub async fn build_http(pool: MySqlPool, config: Config) -> Result<HttpParts, Box<dyn Error>> {
     let session_schema: String = sqlx::query_scalar("SELECT DATABASE()")
         .fetch_one(&pool)
         .await?;
@@ -37,13 +75,8 @@ pub async fn build() -> Result<AppParts, Box<dyn Error>> {
         .with_table_name("sessions")
         .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidInput, error))?;
     session_store.migrate().await?;
-    let _deletion_task = tokio::spawn(
-        session_store
-            .clone()
-            .continuously_delete_expired(Duration::from_secs(60)),
-    );
 
-    let session_layer = SessionManagerLayer::new(session_store)
+    let session_layer = SessionManagerLayer::new(session_store.clone())
         .with_name("session")
         .with_http_only(true)
         .with_same_site(SameSite::Lax)
@@ -56,9 +89,43 @@ pub async fn build() -> Result<AppParts, Box<dyn Error>> {
     let auth_backend = AuthBackend::new(users.clone());
     let auth_layer = AuthManagerLayerBuilder::new(auth_backend, session_layer).build();
 
-    queue::spawn(pool.clone());
-
     let state = AppState::new(pool, config, users);
 
-    Ok(AppParts { state, auth_layer })
+    Ok(HttpParts {
+        state,
+        auth_layer,
+        session_store,
+    })
+}
+
+/// Periodically delete expired rows from the session table.
+struct SessionCleanup {
+    shutdown: CancellationToken,
+    handle: JoinHandle<()>,
+}
+
+impl SessionCleanup {
+    fn spawn(store: MySqlStore) -> Self {
+        let shutdown = CancellationToken::new();
+        let token = shutdown.clone();
+        let handle = tokio::spawn(async move {
+            tokio::select! {
+                _ = token.cancelled() => {}
+                result = store.continuously_delete_expired(Duration::from_secs(60)) => {
+                    if let Err(error) = result {
+                        tracing::error!(?error, "session cleanup task stopped");
+                    }
+                }
+            }
+        });
+
+        Self { shutdown, handle }
+    }
+
+    async fn shutdown(self) {
+        self.shutdown.cancel();
+        if let Err(error) = self.handle.await {
+            tracing::error!(?error, "session cleanup task panicked");
+        }
+    }
 }

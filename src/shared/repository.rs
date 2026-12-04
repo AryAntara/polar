@@ -93,3 +93,24 @@ where
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Column, Table};
+    use macros::Table;
+
+    #[allow(dead_code)]
+    #[derive(sqlx::FromRow, Table)]
+    #[table(name = "widgets")]
+    struct Widget {
+        id: i64,
+        r#type: String,
+    }
+
+    #[test]
+    fn table_derive_uses_the_raw_identifier_as_the_column_name() {
+        assert_eq!(Widget::NAME, "widgets");
+        assert_eq!(WidgetField::Type.name(), "type");
+        assert_eq!(WidgetField::Id.name(), "id");
+    }
+}

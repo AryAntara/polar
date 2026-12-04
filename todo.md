@@ -10,15 +10,16 @@ Ordered by impact. Keep each change small and verify the behavior it affects.
 - [x] Align `svelte/src/lib/api/auth.ts` with the session auth contract.
 - [x] Build services once in `bootstrap.rs` and share them through `AppState`.
 - [x] Return `UserResponse` from auth endpoints instead of the `User` entity.
-- [ ] Add rate limiting to login and register.
+- [x] Add rate limiting to login and register.
 - [ ] Add CSRF protection if the frontend and API are served from different sites.
-- [ ] Run integration tests against a real MySQL database for session login/logout/me.
+- [x] Run integration tests against a real MySQL database for session login/logout/me.
+- [x] Add graceful shutdown for the HTTP server, queue worker, and session cleanup task.
 
 ## P1 — Improve maintainability
 
 - [x] Break the `user → auth` dependency: conversions now live in the auth module.
 - [ ] Handle duplicate registration at the database constraint too. Two simultaneous requests can pass `is_taken`; map the unique constraint error to a validation response.
-- [ ] Add integration tests for register, login success and failure, and session cookie attributes.
+- [x] Add integration tests for register, login success and failure, and session cookie attributes.
 - [x] Stop tracking `.env` and generated `logs/` files.
 - [ ] Remove the unused `refresh_tokens` table and migration once no longer needed.
 

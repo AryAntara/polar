@@ -25,8 +25,8 @@ export class ApiError extends Error {
 	}
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-	const res = await fetch(`${API_URL}${path}`, {
+async function request<T>(path: string, init?: RequestInit, fetchImpl: typeof fetch = fetch): Promise<T> {
+	const res = await fetchImpl(`${API_URL}${path}`, {
 		credentials: 'include', // send the session cookie
 		headers: { 'Content-Type': 'application/json' },
 		...init
@@ -59,4 +59,4 @@ export const login = (body: LoginBody) =>
 
 export const logout = () => request<null>('/auth/logout', { method: 'POST' });
 
-export const me = () => request<User>('/auth/me');
+export const me = (fetchImpl?: typeof fetch) => request<User>('/auth/me', undefined, fetchImpl);

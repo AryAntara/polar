@@ -3,11 +3,12 @@
 name = "macros"
 version = "0.1.0"
 edition = "2024"
+description = "Derive macros for the polar repository layer"
 
 [lib]
 proc-macro = true
 
 [dependencies]
-syn = { version = "2", features = ["full"] }
+syn = "2"
 quote = "1"
 proc-macro2 = "1"

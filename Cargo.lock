@@ -3,34 +3,6 @@
 version = 4
 
 [[package]]
-name = "a-basic"
-version = "0.1.0"
-dependencies = [
- "apalis",
- "apalis-mysql",
- "argon2",
- "axum",
- "axum-login",
- "chrono",
- "dotenvy",
- "macros",
- "serde",
- "serde_json",
- "sqlx",
- "thiserror",
- "time",
- "tokio",
- "tower-http",
- "tower-sessions",
- "tower-sessions-sqlx-store",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "uuid",
- "validator",
-]
-
-[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1381,6 +1353,37 @@ name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+
+[[package]]
+name = "polar"
+version = "0.1.0"
+dependencies = [
+ "apalis",
+ "apalis-mysql",
+ "argon2",
+ "axum",
+ "axum-login",
+ "chrono",
+ "dotenvy",
+ "http-body-util",
+ "macros",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "time",
+ "tokio",
+ "tokio-util",
+ "tower",
+ "tower-http",
+ "tower-sessions",
+ "tower-sessions-sqlx-store",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "uuid",
+ "validator",
+]
 
 [[package]]
 name = "potential_utf"

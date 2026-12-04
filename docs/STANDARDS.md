@@ -253,9 +253,17 @@ Testing expectations:
 - Unit tests live next to the code with `#[cfg(test)]`.
 - Integration tests use `sqlx::test` or a disposable MySQL database.
 - Router tests use `tower::ServiceExt::oneshot`.
+- Run integration tests with `DATABASE_URL` pointing at a server where the test user can create databases.
 - Auth changes must cover register, login success, login failure, logout, and `me`.
 - Session changes must verify cookie behavior.
+- Queue changes must include a test that runs the worker and observes a completed job.
 - Do not merge a behavior change without a test or a documented reason.
+
+Shutdown expectations:
+
+- The HTTP server must drain in-flight requests on `SIGTERM` and Ctrl+C.
+- Background workers and cleanup tasks must be cancelled and awaited, not dropped.
+- A behavior change to startup or shutdown needs a manual log check or a test.
 
 ## Security checklist
 
