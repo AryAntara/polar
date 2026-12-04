@@ -269,6 +269,59 @@ async fn register_returns_field_level_validation_errors(pool: MySqlPool) {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn admin_ping_requires_admin_role(pool: MySqlPool) {
+    // non-admin user
+    let app = test_app(pool.clone()).await;
+    register(&app, "normal").await;
+    let login = send(
+        &app,
+        request(
+            Method::POST,
+            "/api/v1/auth/login",
+            Some(json!({ "email": "normal@example.com", "password": "password123" })),
+            None,
+        ),
+    )
+    .await;
+    let cookie = cookie_value(login.set_cookie.as_deref().unwrap());
+
+    let forbidden = send(
+        &app,
+        request(Method::GET, "/api/v1/auth/admin/ping", None, Some(&cookie)),
+    )
+    .await;
+    assert_eq!(forbidden.status, StatusCode::FORBIDDEN);
+
+    // promote to admin and retry
+    sqlx::query("UPDATE users SET role = 'admin' WHERE email = ?")
+        .bind("normal@example.com")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    // re-login to refresh session user
+    let login = send(
+        &app,
+        request(
+            Method::POST,
+            "/api/v1/auth/login",
+            Some(json!({ "email": "normal@example.com", "password": "password123" })),
+            None,
+        ),
+    )
+    .await;
+    let cookie = cookie_value(login.set_cookie.as_deref().unwrap());
+
+    let ok = send(
+        &app,
+        request(Method::GET, "/api/v1/auth/admin/ping", None, Some(&cookie)),
+    )
+    .await;
+    assert_eq!(ok.status, StatusCode::OK);
+    assert_eq!(ok.body["data"]["message"], "pong");
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn duplicate_registration_is_rejected(pool: MySqlPool) {
     let app = test_app(pool).await;
     register(&app, "frank").await;

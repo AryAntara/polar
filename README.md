@@ -57,6 +57,7 @@ Auth endpoints:
 | `POST` | `/api/v1/auth/login` | Log in and start a session |
 | `POST` | `/api/v1/auth/logout` | Destroy the current session |
 | `GET` | `/api/v1/auth/me` | Return the current user |
+| `GET` | `/api/v1/auth/admin/ping` | Admin-only check (requires `admin` role) |
 
 All API responses use this envelope:
 

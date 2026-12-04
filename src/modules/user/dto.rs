@@ -8,6 +8,7 @@ use crate::modules::user::entity::User;
 pub struct UserResponse {
     pub name: String,
     pub email: String,
+    pub role: String,
 }
 
 impl From<User> for UserResponse {
@@ -15,6 +16,7 @@ impl From<User> for UserResponse {
         Self {
             name: user.name,
             email: user.email,
+            role: user.role,
         }
     }
 }

@@ -1,6 +1,7 @@
 //! Session authentication backend used by `axum-login`.
 pub mod backend;
 pub mod dto;
+pub mod extractor;
 pub mod handlers;
 pub mod input;
 
@@ -10,7 +11,9 @@ use axum::{
 };
 
 use crate::{
-    modules::auth::handlers::{login::login, logout::logout, me::me, register::register},
+    modules::auth::handlers::{
+        admin::ping, login::login, logout::logout, me::me, register::register,
+    },
     state::AppState,
 };
 
@@ -21,4 +24,5 @@ pub fn create_router() -> Router<AppState> {
         .route("/login", post(login))
         .route("/logout", post(logout))
         .route("/me", get(me))
+        .route("/admin/ping", get(ping))
 }

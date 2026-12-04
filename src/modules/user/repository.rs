@@ -46,26 +46,29 @@ impl UserRepository {
         let db = &self.db;
         let password_hash = hash_password(&password)
             .map_err(|_| AppError::Internal("Failed to hash password".into()))?;
-        let res = sqlx::query("INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)")
-            .bind(&name)
-            .bind(&email)
-            .bind(&password_hash)
-            .execute(db)
-            .await
-            .map_err(|error| {
-                if let sqlx::Error::Database(db_error) = &error
-                    && db_error.is_unique_violation()
-                {
-                    return AppError::Conflict("Email is already taken".to_string());
-                }
-                AppError::Sqlx(error)
-            })?;
+        let res = sqlx::query(
+            "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'user')",
+        )
+        .bind(&name)
+        .bind(&email)
+        .bind(&password_hash)
+        .execute(db)
+        .await
+        .map_err(|error| {
+            if let sqlx::Error::Database(db_error) = &error
+                && db_error.is_unique_violation()
+            {
+                return AppError::Conflict("Email is already taken".to_string());
+            }
+            AppError::Sqlx(error)
+        })?;
 
         Ok(User {
             id: res.last_insert_id() as i64,
             name,
             email,
             password_hash,
+            role: "user".to_string(),
         })
     }
 }
