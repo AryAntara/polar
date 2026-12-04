@@ -7,15 +7,9 @@
 			username: '',
 			password: '',
 			confirm_password: ''
-		})
+		}),
+		errors = {}
 	} = $props();
-
-	let errors = $state<Record<string, string | undefined>>({
-		email: undefined,
-		username: undefined,
-		password: undefined,
-		confirm_password: undefined
-	});
 </script>
 
 {@render field(form, errors, 'email', 'Email', 'email', 'nama@email.com')}

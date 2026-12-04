@@ -145,11 +145,23 @@ Jobs use [Apalis](https://apalis.dev) with the MySQL backend (`apalis-mysql`).
 
 ```sh
 cd svelte
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-The frontend expects the API at `http://localhost:8000`. See `svelte/README.md` for SvelteKit commands.
+The frontend calls `/api/v1` on its own origin. Vite proxies `/api` to `BACKEND_URL` (default `http://localhost:8000`) during development. In production, route `/api` to the Rust service through the same reverse proxy so the session cookie stays first-party.
+
+Routes:
+
+| Path | Description |
+| --- | --- |
+| `/` | Redirects to `/dashboard` |
+| `/auth/login` | Login form |
+| `/auth/register` | Register form |
+| `/dashboard` | Protected user page |
+
+See `svelte/README.md` for SvelteKit commands.
 
 ## Standards
 
@@ -169,4 +181,4 @@ cargo test
 
 - Login and register are not rate limited yet.
 - Duplicate registration is checked in the service; a simultaneous request can still hit the database unique constraint.
-- The frontend is still catching up with the backend contract.
+- The frontend still needs E2E coverage for login, register, logout, and the dashboard guard.

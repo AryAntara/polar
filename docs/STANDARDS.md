@@ -208,7 +208,7 @@ AuthService::new(config, Arc<UserService>)
 - `Config` is the only place that reads environment variables.
 - Do not hardcode CORS origins, API URLs, cookie settings, or ports in handlers.
 - Required configuration must fail fast at startup.
-- Current known gap: CORS origin and frontend API URL are still hardcoded and must be moved to config before production.
+- Current known gap: the CORS origin is still hardcoded and must be moved to config before production.
 
 ## Error rules
 
@@ -217,6 +217,17 @@ AuthService::new(config, Arc<UserService>)
 - Do not log passwords, session IDs, tokens, or full request bodies containing secrets.
 - A user-facing error message must not reveal database or infrastructure details.
 - Validation messages should be field-specific.
+
+## Frontend rules
+
+- The SvelteKit app lives in `svelte/`.
+- API calls go through `svelte/src/lib/api/`, not directly from components.
+- Use the same-origin `/api/v1` path. Vite proxies `/api` in development; production must route `/api` through the reverse proxy.
+- Do not store session tokens in `localStorage`. Authentication uses the HTTP-only session cookie.
+- Protected routes must guard with `me()` and redirect to `/auth/login` on `401`.
+- Handle `ApiError.errors` and display field-level validation messages.
+- Use `svelte-check` and `npm run build` before merging.
+- Follow the existing `#lib` alias convention.
 
 ## Testing rules
 
@@ -293,7 +304,7 @@ These are accepted temporarily but should not become the standard:
 
 - Login and register are not rate limited yet.
 - CSRF protection is not implemented.
-- The CORS origin and frontend API base URL are hardcoded.
+- The CORS origin is hardcoded.
 - The unused `refresh_tokens` table and migration still exist.
 - Integration tests for auth are still missing.
 - The queue `send_email` handler is still a placeholder.

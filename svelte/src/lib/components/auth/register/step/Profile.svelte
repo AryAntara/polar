@@ -5,12 +5,9 @@
 		form = $bindable({
 			name: '',
 			phone: ''
-		})
+		}),
+		errors = {}
 	} = $props();
-	let errors = $state<Record<string, string | undefined>>({
-		name: undefined,
-		phone: undefined
-	});
 </script>
 
 {@render field(form, errors, 'name', 'Nama lengkap', 'text', 'Budi Santoso')}

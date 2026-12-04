@@ -1,4 +1,6 @@
-const API_URL = 'http://localhost:8000/api/v1';
+// Same-origin path. Vite proxies /api to BACKEND_URL in dev; production should
+// use a reverse proxy for the same path.
+const API_URL = '/api/v1';
 
 export type User = {
 	username: string;
@@ -16,7 +18,8 @@ type ApiResponse<T> = {
 export class ApiError extends Error {
 	constructor(
 		public status: number,
-		message: string
+		message: string,
+		public errors?: Record<string, string> | null
 	) {
 		super(message);
 	}
@@ -30,7 +33,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 	});
 	const body = (await res.json().catch(() => null)) as ApiResponse<T> | null;
 	if (!res.ok || !body?.success) {
-		throw new ApiError(res.status, body?.message ?? 'Terjadi kesalahan');
+		throw new ApiError(res.status, body?.message ?? 'Terjadi kesalahan', body?.errors);
 	}
 	return body.data as T;
 }

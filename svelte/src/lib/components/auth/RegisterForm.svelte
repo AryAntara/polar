@@ -9,7 +9,7 @@
 	import Lock from '@lucide/svelte/icons/lock';
 	import User from '@lucide/svelte/icons/user';
 	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
-	import { register } from '#lib/api/auth.ts';
+	import { ApiError, register } from '#lib/api/auth.ts';
 	import ProfileStep from './register/step/Profile.svelte';
 	import CredentialStep from './register/step/Credential.svelte';
 	import OverviewStep from './register/step/Overview.svelte';
@@ -44,6 +44,14 @@
 	const reduced = new MediaQuery('(prefers-reduced-motion: reduce)');
 	const dur = (ms: number) => (reduced.current ? 0 : ms);
 	const isLast = $derived(step === steps.length - 1);
+	const fieldStep: Record<string, number> = {
+		email: STEP.credential,
+		username: STEP.credential,
+		password: STEP.credential,
+		confirm_password: STEP.credential,
+		name: STEP.profile,
+		phone: STEP.profile
+	};
 
 	function validate(s: number) {
 		const e: typeof errors = {};
@@ -80,8 +88,18 @@
 		try {
 			await register(form);
 			window.location.href = '/dashboard';
-		} catch {
-			serverError = 'Tidak bisa terhubung ke server.';
+		} catch (error) {
+			if (error instanceof ApiError) {
+				serverError = error.message;
+				if (error.errors) {
+					errors = { ...errors, ...(error.errors as typeof errors) };
+					const first = Object.keys(error.errors)[0];
+					const target = fieldStep[first];
+					if (target !== undefined) step = target;
+				}
+			} else {
+				serverError = 'Tidak bisa terhubung ke server.';
+			}
 		} finally {
 			loading = false;
 		}
@@ -124,9 +142,9 @@
 			>
 				<span>{step}</span>
 				{#if step === STEP.credential}
-					<CredentialStep {form} />
+					<CredentialStep {form} {errors} />
 				{:else if step === STEP.profile}
-					<ProfileStep {form} />
+					<ProfileStep {form} {errors} />
 				{:else}
 					<OverviewStep {form} />
 					{#if serverError}
