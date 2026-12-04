@@ -4,8 +4,6 @@ use sqlx::{MySqlPool, Row};
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
 
-use crate::queue;
-
 /// Enqueue an email into the outbox so it can be retried later.
 pub async fn enqueue(db: &MySqlPool, email: &str) -> Result<(), sqlx::Error> {
     sqlx::query("INSERT INTO email_outbox (email, status) VALUES (?, 'pending')")
@@ -67,7 +65,7 @@ async fn reconcile(db: &MySqlPool) {
         let id: i64 = row.get("id");
         let email: String = row.get("email");
 
-        match queue::dispatch_email_retry(db, email.clone(), 1).await {
+        match crate::queues::send_email::dispatch_email_retry(db, email.clone(), 1).await {
             Ok(()) => {
                 if let Err(error) = sqlx::query(
                     "UPDATE email_outbox SET status = 'sent', updated_at = NOW() WHERE id = ?",

@@ -1,4 +1,4 @@
-//! Queue setup: dispatch jobs and start Apalis workers.
+//! Queue setup: worker registration and lifecycle.
 use std::time::Duration;
 
 use apalis::prelude::*;
@@ -22,36 +22,6 @@ impl QueueHandle {
             tracing::error!(?error, "queue worker task panicked");
         }
     }
-}
-
-/// Push a welcome email job using the standard Apalis MySQL storage.
-pub async fn dispatch_email(db: &MySqlPool, to: String) -> Result<(), BoxDynError> {
-    let mut storage = MySqlStorage::<SendEmail>::new(db);
-    storage.push(SendEmail { to }).await?;
-    Ok(())
-}
-
-/// Push a welcome email job, retrying transient failures.
-pub async fn dispatch_email_retry(
-    db: &MySqlPool,
-    to: String,
-    max_attempts: usize,
-) -> Result<(), BoxDynError> {
-    let mut last_error = None;
-
-    for attempt in 1..=max_attempts {
-        match dispatch_email(db, to.clone()).await {
-            Ok(()) => return Ok(()),
-            Err(error) => {
-                last_error = Some(error);
-                if attempt < max_attempts {
-                    tokio::time::sleep(Duration::from_millis(100 * attempt as u64)).await;
-                }
-            }
-        }
-    }
-
-    Err(last_error.expect("max_attempts is at least 1"))
 }
 
 /// Start one worker per job type. Add new workers here when adding job types.
