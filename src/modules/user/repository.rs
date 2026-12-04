@@ -1,5 +1,8 @@
 use crate::{
-    modules::user::entity::{User, UserField},
+    modules::user::{
+        contract::repository::UserRepositoryContract,
+        entity::{User, UserField},
+    },
     shared::{contract::repository::RepositoryContract, repository::Repository},
     util::http::error::AppError,
     util::password::hash_password,
@@ -63,6 +66,30 @@ impl UserRepository {
         })
     }
 }
+impl UserRepositoryContract for UserRepository {
+    async fn is_taken(&self, username: &str, email: &str) -> Result<bool, Error> {
+        self.is_taken(username, email).await
+    }
+
+    async fn find_by_username(&self, username: &str) -> Result<User, AppError> {
+        self.find_by_username(username).await
+    }
+
+    async fn find_by_id(&self, id: i64) -> Result<Option<User>, Error> {
+        self.find_by_id(id).await
+    }
+
+    async fn create(
+        &self,
+        username: String,
+        name: String,
+        email: String,
+        password: String,
+    ) -> Result<User, AppError> {
+        self.create(username, name, email, password).await
+    }
+}
+
 impl RepositoryContract for UserRepository {
     fn boot(db: MySqlPool) -> Self {
         Self {
