@@ -4,21 +4,21 @@ use sqlx::MySqlPool;
 
 use crate::{
     modules::user::{
-        contract::service::UserServiceContract, entity::User, input::CreateInput,
-        repository::UserRepository,
+        contract::repository::UserRepositoryContract, contract::service::UserServiceContract,
+        entity::User, input::CreateInput, repository::UserRepository,
     },
     outbox,
     shared::contract::repository::RepositoryContract,
     util::http::error::AppError,
 };
 
-#[derive(Clone)]
-pub struct UserService {
+pub struct UserService<R = UserRepository> {
     db: MySqlPool,
-    user_repository: Arc<UserRepository>,
+    user_repository: Arc<R>,
 }
 
-impl UserService {
+// Production constructor: builds the concrete repository from the pool.
+impl UserService<UserRepository> {
     pub fn new(db: MySqlPool) -> Self {
         let user_repository = Arc::new(UserRepository::boot(db.clone()));
 
@@ -27,13 +27,29 @@ impl UserService {
             user_repository,
         }
     }
+}
+
+// Generic operations available for any repository implementing the contract.
+impl<R> UserService<R>
+where
+    R: UserRepositoryContract + Send + Sync,
+{
+    pub fn with_repository(db: MySqlPool, repository: R) -> Self {
+        Self {
+            db,
+            user_repository: Arc::new(repository),
+        }
+    }
 
     pub async fn find_by_id(&self, id: i64) -> Result<Option<User>, AppError> {
         Ok(self.user_repository.find_by_id(id).await?)
     }
 }
 
-impl UserServiceContract for UserService {
+impl<R> UserServiceContract for UserService<R>
+where
+    R: UserRepositoryContract + Send + Sync,
+{
     async fn create(&self, input: CreateInput) -> Result<User, AppError> {
         let taken = self.user_repository.is_taken(&input.email).await?;
 
@@ -67,5 +83,15 @@ impl UserServiceContract for UserService {
 
     async fn find_by_email(&self, email: &str) -> Result<User, AppError> {
         self.user_repository.find_by_email(email).await
+    }
+}
+
+// Manual Clone so the bound on R is not required.
+impl<R> Clone for UserService<R> {
+    fn clone(&self) -> Self {
+        Self {
+            db: self.db.clone(),
+            user_repository: self.user_repository.clone(),
+        }
     }
 }

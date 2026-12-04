@@ -162,6 +162,7 @@
     }
     .btn:hover { background: var(--bg-hover); border-color: var(--border-focus); }
     .btn:active { transform: translateY(1px); }
+    .btn i, .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
     .btn-primary:hover { background: var(--text-primary); border-color: var(--text-primary); }
     .btn-outline:hover { border-color: var(--text-white); color: var(--text-white); }
     .btn-ghost:hover { color: var(--text-white); background: var(--bg-elevated); }
@@ -192,9 +193,17 @@
 
     /* Checkbox */
     .check-row { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
-    .check-box { width: 16px; height: 16px; border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); display: grid; place-items: center; transition: all var(--dur-fast); }
+    .check-box {
+      width: 18px; height: 18px;
+      border: 1.5px solid var(--border-hairline); border-radius: 4px;
+      display: grid; place-items: center;
+      background: transparent; transition: all var(--dur-fast) var(--ease-crisp);
+      flex-shrink: 0;
+    }
+    .check-box .check-icon { width: 12px; height: 12px; color: var(--bg-void); opacity: 0; transform: scale(0.6); transition: all var(--dur-fast) var(--ease-crisp); }
     .check-box.checked { background: var(--text-white); border-color: var(--text-white); }
-    .check-box.checked::after { content: '✓'; color: var(--bg-void); font-size: 11px; font-weight: 700; }
+    .check-box.checked .check-icon { opacity: 1; transform: scale(1); }
+    .check-box:hover { border-color: var(--border-focus); }
     .check-label { font-size: 13px; color: var(--text-primary); }
 
     /* Input */
@@ -214,6 +223,7 @@
     .kanso-input.has-icon { padding-left: 34px; }
     .input-wrap { position: relative; }
     .input-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-subtle); pointer-events: none; }
+    .input-icon i, .input-icon svg { width: 14px; height: 14px; }
     textarea.kanso-input { height: auto; padding: 10px 12px; resize: vertical; min-height: 80px; }
 
     /* Custom select */
@@ -458,8 +468,8 @@
         <a href="#templates">Templates</a>
       </nav>
       <div style="display:flex; gap:8px; align-items:center;">
-        <button type="button" class="btn btn-sm btn-ghost" onclick="toggleTheme()" id="theme-btn" aria-label="Ganti tema">🌙</button>
-        <button type="button" class="btn btn-sm" onclick="openQuickMenu()">⌘K</button>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="toggleTheme()" id="theme-btn" aria-label="Ganti tema"><i data-lucide="moon"></i></button>
+        <button type="button" class="btn btn-sm" onclick="openQuickMenu()"><i data-lucide="search"></i>⌘K</button>
       </div>
     </div>
   </header>
@@ -553,15 +563,15 @@
       <div class="card" style="margin-bottom:16px;">
         <h3 class="card-title" style="margin-bottom:12px;">Variasi tombol</h3>
         <div class="btn-row">
-          <button type="button" class="btn btn-primary">Simpan</button>
-          <button type="button" class="btn btn-secondary">Sekunder</button>
-          <button type="button" class="btn">Batal</button>
-          <button type="button" class="btn btn-ghost">Tautan</button>
-          <button type="button" class="btn btn-outline">Outline</button>
-          <button type="button" class="btn btn-sm">Kecil</button>
+          <button type="button" class="btn btn-primary"><i data-lucide="check"></i>Simpan</button>
+          <button type="button" class="btn btn-secondary"><i data-lucide="layers"></i>Sekunder</button>
+          <button type="button" class="btn"><i data-lucide="x"></i>Batal</button>
+          <button type="button" class="btn btn-ghost"><i data-lucide="link"></i>Tautan</button>
+          <button type="button" class="btn btn-outline"><i data-lucide="square"></i>Outline</button>
+          <button type="button" class="btn btn-sm"><i data-lucide="minus"></i>Kecil</button>
           <button type="button" class="btn btn-xs">XS</button>
-          <button type="button" class="btn btn-dashed">Dashed</button>
-          <button type="button" class="btn btn-danger">Hapus</button>
+          <button type="button" class="btn btn-dashed"><i data-lucide="plus"></i>Dashed</button>
+          <button type="button" class="btn btn-danger"><i data-lucide="trash-2"></i>Hapus</button>
           <button type="button" class="btn" disabled>Disabled</button>
         </div>
       </div>
@@ -582,8 +592,8 @@
               <div class="kanso-switch" onclick="toggleSwitch(this,'Notifikasi')" role="switch" aria-checked="false" tabindex="0"></div>
               <span class="check-label">Notifikasi email</span>
             </div>
-            <label class="check-row"><div class="check-box" onclick="toggleCheck(this)" role="checkbox" aria-checked="false" tabindex="0"></div><span class="check-label">Saya setuju dengan syarat</span></label>
-            <label class="check-row"><div class="check-box checked" onclick="toggleCheck(this)" role="checkbox" aria-checked="true" tabindex="0"></div><span class="check-label">Aktifkan sinkronisasi</span></label>
+            <label class="check-row"><div class="check-box" onclick="toggleCheck(this)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleCheck(this);}" role="checkbox" aria-checked="false" tabindex="0"><i data-lucide="check" class="check-icon"></i></div><span class="check-label">Saya setuju dengan syarat</span></label>
+            <label class="check-row"><div class="check-box checked" onclick="toggleCheck(this)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleCheck(this);}" role="checkbox" aria-checked="true" tabindex="0"><i data-lucide="check" class="check-icon"></i></div><span class="check-label">Aktifkan sinkronisasi</span></label>
           </div>
         </div>
       </div>
@@ -616,7 +626,7 @@
           <div class="field" style="margin-bottom:12px;">
             <label class="field-label">Email</label>
             <div class="input-wrap">
-              <span class="input-icon">@</span>
+              <span class="input-icon"><i data-lucide="mail"></i></span>
               <input type="email" class="kanso-input has-icon" placeholder="nama@usaha.id" />
             </div>
             <span class="field-hint">Kami tidak akan membagikan email Anda.</span>
@@ -630,11 +640,11 @@
         <div class="card">
           <div class="field" style="margin-bottom:12px;">
             <label class="field-label">Shift aktif</label>
-            <div id="select-shift"></div>
+            <div id="select-shift" class="kanso-select"></div>
           </div>
           <div class="field" style="margin-bottom:12px;">
             <label class="field-label">Kategori menu</label>
-            <div id="select-category"></div>
+            <div id="select-category" class="kanso-select"></div>
           </div>
           <div class="field">
             <label class="field-label">Jumlah porsi</label>
@@ -884,7 +894,7 @@ openQuickMenu();// buka quick menu (Ctrl+K)</pre>
 
   <div id="sheet-backdrop" class="backdrop" onclick="closeSheet()"></div>
   <aside id="sheet-panel" class="sheet-panel" aria-label="Detail pesanan">
-    <div class="sheet-head"><h3 style="margin:0; font-size:15px; font-weight:600; color:var(--text-white);">Detail pesanan</h3><button type="button" class="btn btn-sm btn-ghost" onclick="closeSheet()">Tutup</button></div>
+    <div class="sheet-head"><h3 style="margin:0; font-size:15px; font-weight:600; color:var(--text-white);">Detail pesanan</h3><button type="button" class="btn btn-sm btn-ghost" onclick="closeSheet()"><i data-lucide="x"></i>Tutup</button></div>
     <div class="sheet-body">
       <p class="card-desc">Contoh sheet samping untuk detail item, filter, atau pengaturan cepat.</p>
       <div class="field" style="margin-top:12px;"><label class="field-label">Catatan</label><input type="text" class="kanso-input" placeholder="Tambah catatan..." /></div>
@@ -919,6 +929,7 @@ openQuickMenu();// buka quick menu (Ctrl+K)</pre>
     </div>
   </div>
 
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>
     /* =====================================================================
        KANSO DESIGN SYSTEM — UNIFIED SCRIPT
@@ -929,7 +940,10 @@ openQuickMenu();// buka quick menu (Ctrl+K)</pre>
       document.documentElement.setAttribute('data-theme', t);
       localStorage.setItem('kanso-theme', t);
       const btn = document.getElementById('theme-btn');
-      if (btn) btn.textContent = t === 'dark' ? '🌙' : '☀️';
+      if (btn) {
+        btn.innerHTML = t === 'dark' ? '<i data-lucide="moon"></i>' : '<i data-lucide="sun"></i>';
+        if (window.lucide) lucide.createIcons();
+      }
     }
     function toggleTheme() {
       const cur = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -1007,6 +1021,7 @@ openQuickMenu();// buka quick menu (Ctrl+K)</pre>
       constructor(containerId, { options, value, placeholder, onChange }) {
         this.root = document.getElementById(containerId);
         if (!this.root) return;
+        this.root.classList.add('kanso-select');
         this.options = options;
         this.value = value;
         this.placeholder = placeholder || 'Pilih opsi...';
@@ -1259,6 +1274,7 @@ openQuickMenu();// buka quick menu (Ctrl+K)</pre>
     renderAttTimeline();
     updateClock();
     setInterval(updateClock, 30000);
+    if (window.lucide) lucide.createIcons();
 
     /* ---------- Global shortcuts ---------- */
     document.addEventListener('keydown', (e) => {
