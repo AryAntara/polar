@@ -5,6 +5,7 @@ pub mod config;
 pub mod modules;
 pub mod openapi;
 pub mod outbox;
+pub mod queue;
 pub mod queues;
 pub mod shared;
 pub mod state;

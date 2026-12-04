@@ -7,7 +7,7 @@ use crate::{
         contract::service::UserServiceContract, entity::User, input::CreateInput,
         repository::UserRepository,
     },
-    outbox, queues,
+    outbox, queue,
     shared::contract::repository::RepositoryContract,
     util::http::error::AppError,
 };
@@ -53,7 +53,7 @@ impl UserServiceContract for UserService {
             .create(input.name, input.email, input.password)
             .await?;
 
-        if let Err(error) = queues::dispatch_email_retry(&self.db, email.clone(), 3).await {
+        if let Err(error) = queue::dispatch_email_retry(&self.db, email.clone(), 3).await {
             tracing::error!(?error, "failed to enqueue welcome email; storing in outbox");
             if let Err(outbox_error) = outbox::enqueue(&self.db, &email).await {
                 tracing::error!(?outbox_error, "failed to store welcome email in outbox");
