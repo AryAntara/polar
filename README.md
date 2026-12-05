@@ -40,6 +40,11 @@ Migrations in `migrations/` run automatically on startup. The session table is c
 | `CORS_ORIGIN` | no | `http://localhost:5173` | Origin allowed by CORS |
 | `REQUEST_BODY_LIMIT` | no | `1048576` | Maximum request body size in bytes |
 | `REQUEST_TIMEOUT_SECS` | no | `30` | Per-request timeout in seconds |
+| `SMTP_HOST` | no | — | SMTP server host (unset = no-op in dev) |
+| `SMTP_PORT` | no | `587` | SMTP server port |
+| `SMTP_USERNAME` | no | — | SMTP auth username |
+| `SMTP_PASSWORD` | no | — | SMTP auth password |
+| `SMTP_FROM` | no | `noreply@localhost` | Sender address |
 
 ## Authentication
 

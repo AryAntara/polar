@@ -1,11 +1,13 @@
-use std::time::Duration;
-
 use apalis::prelude::*;
 use apalis_mysql::MySqlStorage;
+use lettre::{
+    AsyncTransport, Message, message::header::ContentType, transport::smtp::AsyncSmtpTransport,
+};
 use serde::{Deserialize, Serialize};
 use sqlx::MySqlPool;
-use tokio::task::JoinHandle;
-use tokio_util::sync::CancellationToken;
+use std::time::Duration;
+
+use crate::config::smtp::SmtpConfig;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SendEmail {
@@ -13,8 +15,38 @@ pub struct SendEmail {
 }
 
 pub async fn handle_send_email(job: SendEmail) -> Result<(), BoxDynError> {
-    // shortcut: no email provider yet; replace with a real sender.
-    tracing::info!(to = %job.to, "send_email job received (no-op)");
+    let Some(config) = SmtpConfig::from_env() else {
+        // No SMTP configured: keep the job a no-op in development.
+        tracing::warn!(to = %job.to, "SMTP not configured; skipping send_email");
+        return Ok(());
+    };
+
+    let email = Message::builder()
+        .from(config.from.parse().map_err(BoxDynError::from)?)
+        .to(job.to.parse().map_err(BoxDynError::from)?)
+        .subject("Welcome")
+        .header(ContentType::TEXT_PLAIN)
+        .body("Welcome to polar.".to_string())
+        .map_err(BoxDynError::from)?;
+
+    let transport = if config.username.is_empty() {
+        AsyncSmtpTransport::<lettre::Tokio1Executor>::builder_dangerous(&config.host)
+            .port(config.port)
+            .build()
+    } else {
+        AsyncSmtpTransport::<lettre::Tokio1Executor>::starttls_relay(&config.host)
+            .map_err(BoxDynError::from)?
+            .credentials(lettre::transport::smtp::authentication::Credentials::new(
+                config.username.clone(),
+                config.password.clone(),
+            ))
+            .port(config.port)
+            .build()
+    };
+
+    transport.send(email).await.map_err(BoxDynError::from)?;
+
+    tracing::info!(to = %job.to, "welcome email sent");
     Ok(())
 }
 
@@ -49,7 +81,11 @@ pub async fn dispatch_retry(
 }
 
 /// Start the worker for this job type. Called from `queues::spawn`.
-pub fn spawn_worker(db: MySqlPool, shutdown: CancellationToken) -> JoinHandle<()> {
+pub fn spawn_worker(
+    db: MySqlPool,
+    shutdown: tokio_util::sync::CancellationToken,
+) -> tokio::task::JoinHandle<()> {
+    use std::time::Duration;
     tokio::spawn(async move {
         let storage =
             MySqlStorage::<SendEmail>::new(&db).poll_with_interval(Duration::from_secs(1));
