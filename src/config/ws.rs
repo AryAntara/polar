@@ -1,4 +1,4 @@
-//! Minimal WebSocket endpoint: authenticated broadcast chat.
+//! Minimal authenticated WebSocket broadcast with typed events.
 use axum::{
     extract::{
         State, WebSocketUpgrade,
@@ -8,8 +8,29 @@ use axum::{
 };
 use axum_login::AuthSession;
 use futures_util::{SinkExt, StreamExt};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::{modules::auth::backend::AuthBackend, state::AppState};
+
+#[derive(Deserialize)]
+struct Incoming {
+    #[serde(default = "default_event")]
+    event: String,
+    #[serde(default)]
+    data: Value,
+}
+
+fn default_event() -> String {
+    "chat".to_string()
+}
+
+#[derive(Serialize)]
+struct Outgoing<'a> {
+    event: &'a str,
+    from: &'a str,
+    data: Value,
+}
 
 pub async fn ws_handler(
     ws: WebSocketUpgrade,
@@ -33,9 +54,13 @@ async fn handle_socket(
     let (mut sender, mut receiver) = socket.split();
     let mut rx = tx.subscribe();
 
-    let _ = sender
-        .send(Message::Text(format!("welcome, {name}").into()))
-        .await;
+    let welcome = serde_json::to_string(&Outgoing {
+        event: "welcome",
+        from: "server",
+        data: serde_json::json!({ "name": name }),
+    })
+    .unwrap_or_else(|_| format!("welcome, {name}"));
+    let _ = sender.send(Message::Text(welcome.into())).await;
 
     let send_task = tokio::spawn(async move {
         while let Ok(msg) = rx.recv().await {
@@ -46,8 +71,27 @@ async fn handle_socket(
     });
 
     while let Some(Ok(msg)) = receiver.next().await {
-        if let Message::Text(text) = msg {
-            let _ = tx.send(format!("{name}: {text}"));
+        let Message::Text(text) = msg else { continue };
+
+        let parsed: Incoming = serde_json::from_str(&text).unwrap_or(Incoming {
+            event: "chat".to_string(),
+            data: Value::String(text.to_string()),
+        });
+
+        let event = match parsed.event.as_str() {
+            "chat" | "message" => "chat",
+            other => other,
+        };
+
+        let outgoing = serde_json::to_string(&Outgoing {
+            event,
+            from: &name,
+            data: parsed.data,
+        })
+        .unwrap_or_default();
+
+        if !outgoing.is_empty() {
+            let _ = tx.send(outgoing);
         }
     }
 
