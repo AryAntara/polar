@@ -54,7 +54,7 @@ Auth endpoints:
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/health` | Health check, returns plain `OK` |
+| `GET` | `/ws` | WebSocket endpoint (authenticated, broadcast chat) |
 | `GET` | `/health/ready` | Readiness check, verifies the database |
 | `GET` | `/swagger-ui` | Interactive API documentation |
 | `GET` | `/api-docs/openapi.json` | OpenAPI specification |

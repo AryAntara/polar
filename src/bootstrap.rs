@@ -95,6 +95,7 @@ pub async fn build_http(pool: MySqlPool, config: Config) -> Result<HttpParts, Bo
 
     let login_rate_limiter = Arc::new(RateLimiter::new(5, Duration::from_secs(60)));
     let register_rate_limiter = Arc::new(RateLimiter::new(3, Duration::from_secs(60)));
+    let (ws_broadcast, _) = tokio::sync::broadcast::channel(100);
 
     let state = AppState::new(
         pool,
@@ -102,6 +103,7 @@ pub async fn build_http(pool: MySqlPool, config: Config) -> Result<HttpParts, Bo
         users,
         login_rate_limiter,
         register_rate_limiter,
+        ws_broadcast,
     );
 
     Ok(HttpParts {

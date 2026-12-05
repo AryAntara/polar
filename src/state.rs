@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use sqlx::MySqlPool;
+use tokio::sync::broadcast;
 
 use crate::{
     config::env::Config, modules::user::service::UserService, util::rate_limit::RateLimiter,
@@ -13,6 +14,7 @@ pub struct AppState {
     pub users: Arc<UserService>,
     pub login_rate_limiter: Arc<RateLimiter>,
     pub register_rate_limiter: Arc<RateLimiter>,
+    pub ws_broadcast: broadcast::Sender<String>,
 }
 
 impl AppState {
@@ -22,6 +24,7 @@ impl AppState {
         users: Arc<UserService>,
         login_rate_limiter: Arc<RateLimiter>,
         register_rate_limiter: Arc<RateLimiter>,
+        ws_broadcast: broadcast::Sender<String>,
     ) -> Self {
         Self {
             db,
@@ -29,6 +32,7 @@ impl AppState {
             users,
             login_rate_limiter,
             register_rate_limiter,
+            ws_broadcast,
         }
     }
 }
