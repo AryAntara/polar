@@ -48,10 +48,10 @@ Rules:
 ```text
 src/
   main.rs              entry point only
-  bootstrap.rs         config, DB, sessions, auth, queue
+  bootstrap.rs         config, DB, sessions, auth, queue, outbox
   app.rs               router and middleware
   state.rs             AppState with ready-to-use services
-  config/              environment, database, logger
+  config/              environment, database, logger, smtp
   modules/
     <feature>/
       dto.rs           request/response types
@@ -61,8 +61,12 @@ src/
       repository.rs    SQL
       contract/        traits, only when needed
       handlers/        HTTP handlers
+      ws/              WebSocket event handlers (one file per event)
   shared/              shared contracts and generic helpers
-  queues/              one file per background job
+  queues/              one module per background job (struct, handler, dispatch, spawn_worker)
+  ws.rs                WebSocket transport: upgrade, auth, split socket, broadcast, dispatch
+  outbox.rs            retry queue for failed side effects
+  openapi.rs           OpenAPI document
   util/                HTTP, password, and other helpers
 macros/                proc macros
 migrations/            SQL migrations
@@ -195,6 +199,16 @@ AuthService::new(config, Arc<UserService>)
 - One job type per file in `src/queues/`.
 - Job handlers are async functions in the same file as the job struct.
 - Start one worker per job type in `src/queues/mod.rs`.
+- Each job module exposes `spawn_worker` so the registry stays a one-line change.
+
+## WebSocket rules
+
+- Transport (upgrade, auth handshake, split socket, broadcast) lives in `src/ws.rs`.
+- Event handlers live in `src/modules/<feature>/ws/<event>.rs`, one file per event.
+- `src/ws.rs` dispatches incoming events to the feature module handler; it must not contain business logic.
+- WebSocket handlers follow the same layering: parse in `ws.rs`, business logic in the module's service/repository.
+- Authenticated sockets use the session cookie; unauthenticated upgrades return `401`.
+- Keep the protocol minimal: JSON envelope `{ "event", "from", "data" }`.
 - Jobs must be idempotent.
 - Do not block the async runtime. Use async clients or `spawn_blocking` for CPU-heavy work.
 - Jobs that create side effects must have retry limits and clear error messages.
@@ -208,7 +222,6 @@ AuthService::new(config, Arc<UserService>)
 - `Config` is the only place that reads environment variables.
 - Do not hardcode CORS origins, API URLs, cookie settings, or ports in handlers.
 - Required configuration must fail fast at startup.
-- Current known gap: the CORS origin is still hardcoded and must be moved to config before production.
 
 ## Error rules
 
@@ -310,9 +323,7 @@ A change is done when:
 
 These are accepted temporarily but should not become the standard:
 
-- Login and register are not rate limited yet.
-- CSRF protection is not implemented.
-- The CORS origin is hardcoded.
-- The unused `refresh_tokens` table and migration still exist.
-- Integration tests for auth are still missing.
-- The queue `send_email` handler is still a placeholder.
+- CSRF protection is not implemented (not needed while FE and API share an origin).
+- The `send_email` handler still needs a real provider in non-development environments (SMTP is wired; defaults to no-op when `SMTP_HOST` is unset).
+- Integration tests require a running MySQL/MariaDB server (`DATABASE_URL`).
+- Metrics and distributed tracing export are not wired yet.
