@@ -80,6 +80,19 @@ async fn handle_socket(
 
         let event = match parsed.event.as_str() {
             "chat" | "message" => "chat",
+            "stock-updated" => {
+                let result = crate::modules::stock::ws::stock_updated::handle(parsed.data.clone());
+                let outgoing = serde_json::to_string(&Outgoing {
+                    event: "stock-updated",
+                    from: &name,
+                    data: result,
+                })
+                .unwrap_or_default();
+                if !outgoing.is_empty() {
+                    let _ = tx.send(outgoing);
+                }
+                continue;
+            }
             other => other,
         };
 
