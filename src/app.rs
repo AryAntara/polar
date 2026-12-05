@@ -47,7 +47,7 @@ pub fn router(state: AppState, auth_layer: AppAuthLayer) -> Router {
     Router::<AppState>::new()
         .route("/health", get(|| async { "OK" }))
         .route("/health/ready", get(ready))
-        .route("/ws", get(crate::config::ws::ws_handler))
+        .route("/ws", get(crate::util::ws::ws_handler))
         .nest("/api/v1/auth", create_router())
         .merge(
             SwaggerUi::new("/swagger-ui")
