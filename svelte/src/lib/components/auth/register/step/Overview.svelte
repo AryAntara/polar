@@ -2,12 +2,12 @@
 	let { form = $bindable({ name: '', email: '', phone: '' }) } = $props();
 </script>
 
-<p class="text-sm text-muted-foreground">Cek lagi data kamu:</p>
-<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-	<dt class="text-muted-foreground">Email</dt>
-	<dd>{form.email}</dd>
-	<dt class="text-muted-foreground">Nama</dt>
-	<dd>{form.name}</dd>
-	<dt class="text-muted-foreground">HP</dt>
-	<dd>{form.phone}</dd>
+<p class="card-desc">Cek lagi data kamu:</p>
+<dl style="display:grid; grid-template-columns:auto 1fr; gap:4px 16px;" class="text-sm">
+	<dt class="field-label">Email</dt>
+	<dd style="color:var(--text-white);">{form.email}</dd>
+	<dt class="field-label">Nama</dt>
+	<dd style="color:var(--text-white);">{form.name}</dd>
+	<dt class="field-label">HP</dt>
+	<dd style="color:var(--text-white);">{form.phone}</dd>
 </dl>

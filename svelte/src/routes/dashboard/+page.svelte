@@ -8,22 +8,17 @@
 	<title>Dashboard</title>
 </svelte:head>
 
-<section class="grid gap-4">
-	<div>
-		<h1 class="text-2xl font-bold">Dashboard</h1>
-		<p class="text-sm text-muted-foreground">Selamat datang, {user.name}.</p>
-	</div>
-
-	<div class="rounded-lg border bg-background p-4">
-		<dl class="grid gap-3 text-sm">
-			<div>
-				<dt class="text-muted-foreground">Nama</dt>
-				<dd class="font-medium">{user.name}</dd>
-			</div>
-			<div>
-				<dt class="text-muted-foreground">Email</dt>
-				<dd class="font-medium">{user.email}</dd>
-			</div>
-		</dl>
-	</div>
-</section>
+<div class="card">
+	<h1 class="card-title" style="font-size:20px; margin-bottom:4px;">Dashboard</h1>
+	<p class="card-desc" style="margin-bottom:16px;">Selamat datang, {user.name}.</p>
+	<dl style="display:grid; gap:12px;" class="text-sm">
+		<div>
+			<dt class="field-label">Nama</dt>
+			<dd style="font-weight:600; color:var(--text-white);">{user.name}</dd>
+		</div>
+		<div>
+			<dt class="field-label">Email</dt>
+			<dd style="font-weight:600; color:var(--text-white);">{user.email}</dd>
+		</div>
+	</dl>
+</div>

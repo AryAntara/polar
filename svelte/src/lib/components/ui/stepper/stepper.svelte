@@ -7,30 +7,26 @@
 		min = 1,
 		max = 99,
 		suffix = '',
-		onchange
+		onchange,
+		class: className = ''
 	}: {
 		value?: number;
 		min?: number;
 		max?: number;
 		suffix?: string;
 		onchange?: (value: number) => void;
+		class?: string;
 	} = $props();
 
 	function dec() {
-		if (value > min) {
-			value -= 1;
-			onchange?.(value);
-		}
+		if (value > min) { value -= 1; onchange?.(value); }
 	}
 	function inc() {
-		if (value < max) {
-			value += 1;
-			onchange?.(value);
-		}
+		if (value < max) { value += 1; onchange?.(value); }
 	}
 </script>
 
-<div class="inline-flex items-center overflow-hidden rounded-md border border-border">
+<div class="inline-flex items-center overflow-hidden rounded-md border border-border {className}">
 	<Button variant="ghost" size="icon" class="size-8 rounded-none" onclick={dec} disabled={value <= min}>
 		<Minus class="size-4" />
 	</Button>

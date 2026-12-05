@@ -23,7 +23,6 @@ use crate::{
     modules::auth::{backend::AuthBackend, create_router},
     state::AppState,
     util::http::middleware,
-    ws::ws_handler,
 };
 
 pub type AppAuthLayer = AuthManagerLayer<AuthBackend, MySqlStore>;
@@ -48,7 +47,7 @@ pub fn router(state: AppState, auth_layer: AppAuthLayer) -> Router {
     Router::<AppState>::new()
         .route("/health", get(|| async { "OK" }))
         .route("/health/ready", get(ready))
-        .route("/ws", get(ws_handler))
+        .route("/ws", get(crate::config::ws::ws_handler))
         .nest("/api/v1/auth", create_router())
         .merge(
             SwaggerUi::new("/swagger-ui")

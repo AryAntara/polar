@@ -2,9 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { login } from '#lib/api/auth.ts';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import Loader2 from '@lucide/svelte/icons/loader-2';
+	import { Alert } from '#lib/components/ui/alert/index.js';
 
 	let email = $state('');
 	let password = $state('');
@@ -26,50 +24,47 @@
 	}
 </script>
 
-<div class="space-y-4">
-	<div class="space-y-1">
-		<h1 class="text-xl font-bold">Masuk</h1>
-		<p class="text-sm text-muted-foreground">Masukkan email dan password</p>
-	</div>
+<div class="card" style="max-width:420px; margin:0 auto;">
+	<h1 class="card-title" style="font-size:20px; margin-bottom:4px;">Masuk</h1>
+	<p class="card-desc" style="margin-bottom:16px;">Masukkan email dan password</p>
 
 	{#if error}
-		<p class="text-sm text-destructive" role="alert">{error}</p>
+		<Alert variant="destructive" style="margin-bottom:12px;">{error}</Alert>
 	{/if}
 
-	<form class="space-y-4" onsubmit={handleSubmit}>
-		<div class="space-y-2">
-			<Label for="email">Email</Label>
-			<Input
+	<form onsubmit={handleSubmit} style="display:flex; flex-direction:column; gap:12px;">
+		<div class="field">
+			<span class="field-label">Email</span>
+			<input
 				id="email"
 				name="email"
 				type="email"
 				autocomplete="email"
 				placeholder="nama@email.com"
+				class="kanso-input"
 				bind:value={email}
 				required
+				disabled={loading}
 			/>
 		</div>
 
-		<div class="space-y-2">
-			<Label for="password">Password</Label>
-			<Input
+		<div class="field">
+			<span class="field-label">Password</span>
+			<input
 				id="password"
 				name="password"
 				type="password"
 				autocomplete="current-password"
 				placeholder="Minimal 8 karakter"
+				class="kanso-input"
 				bind:value={password}
 				required
+				disabled={loading}
 			/>
 		</div>
 
-		<Button type="submit" class="w-full" disabled={loading}>
-			{#if loading}
-				<Loader2 class="animate-spin" />
-				Masuk...
-			{:else}
-				Masuk
-			{/if}
+		<Button type="submit" variant="default" style="width:100%;" disabled={loading}>
+			{loading ? 'Masuk...' : 'Masuk'}
 		</Button>
 	</form>
 </div>

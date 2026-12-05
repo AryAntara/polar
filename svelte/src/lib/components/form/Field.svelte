@@ -1,7 +1,4 @@
 <script module lang="ts">
-	import Input from '../ui/input/input.svelte';
-	import Label from '../ui/label/label.svelte';
-
 	export { field };
 </script>
 
@@ -13,18 +10,19 @@
 	type: string,
 	placeholder: string
 )}
-	<div class="grid gap-2">
-		<Label for={name}>{label}</Label>
-		<Input
+	<div class="field">
+		<span class="field-label">{label}</span>
+		<input
 			id={name}
 			{type}
 			{placeholder}
+			class="kanso-input"
 			bind:value={form[name]}
 			aria-invalid={!!errors[name]}
 			aria-describedby={errors[name] ? `${name}-error` : undefined}
 		/>
 		{#if errors[name]}
-			<p id="{name}-error" class="text-sm text-destructive">{errors[name]}</p>
+			<span id="{name}-error" class="field-error">{errors[name]}</span>
 		{/if}
 	</div>
 {/snippet}

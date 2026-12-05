@@ -1,15 +1,8 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import Check from '@lucide/svelte/icons/check';
-	import Loader2 from '@lucide/svelte/icons/loader-2';
-	import Lock from '@lucide/svelte/icons/lock';
-	import User from '@lucide/svelte/icons/user';
-	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 	import { ApiError, register } from '#lib/api/auth.ts';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import ProfileStep from './register/step/Profile.svelte';
 	import CredentialStep from './register/step/Credential.svelte';
 	import OverviewStep from './register/step/Overview.svelte';
@@ -21,13 +14,13 @@
 	};
 
 	const steps = [
-		{ label: 'Akun', icon: Lock },
-		{ label: 'Profil', icon: User },
-		{ label: 'Konfirmasi', icon: ClipboardCheck }
+		{ label: 'Akun', icon: '🔒' },
+		{ label: 'Profil', icon: '👤' },
+		{ label: 'Konfirmasi', icon: '✓' }
 	];
 
 	let step = $state(STEP.credential);
-	let direction = $state(1); // 1 = maju, -1 = mundur
+	let direction = $state(1);
 	let loading = $state(false);
 	let serverError = $state('');
 
@@ -79,7 +72,7 @@
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
-		if (!isLast) return next(); // Enter di step 1-2 = lanjut, bukan submit
+		if (!isLast) return next();
 
 		loading = true;
 		serverError = '';
@@ -103,42 +96,33 @@
 		}
 	}
 
-	// fokus otomatis ke input pertama saat step berganti
 	function focusFirst(node: HTMLElement) {
 		node.querySelector('input')?.focus();
 	}
 </script>
 
-<form onsubmit={submit} class="flex flex-col gap-6" novalidate>
-	<!-- Stepper -->
-	<ol class="flex items-center gap-2" aria-label="Langkah pendaftaran">
+<form onsubmit={submit} style="display:flex; flex-direction:column; gap:24px;" novalidate>
+	<ol style="display:flex; align-items:center; gap:8px;" aria-label="Langkah pendaftaran">
 		{#each steps as s, i (s.label)}
-			{@const Icon = s.icon}
 			<li
-				class="flex flex-1 items-center justify-center gap-2 rounded-full p-2 text-sm transition-colors duration-300
-					{i <= step ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}"
+				class="badge"
+				style="flex:1; justify-content:center; padding:6px 10px; {i <= step ? 'background:var(--text-white); color:var(--bg-void); border-color:var(--text-white);' : 'background:var(--bg-elevated); color:var(--text-subtle);'}"
 				aria-current={i === step ? 'step' : undefined}
 			>
-				{#if i < step}
-					<Check class="size-4" />
-				{:else}
-					<Icon class="size-4" />
-				{/if}
+				<span style="margin-right:4px;">{i < step ? '✓' : s.icon}</span>
 				<span class="hidden sm:inline">{s.label}</span>
 			</li>
 		{/each}
 	</ol>
 
-	<!-- Step -->
-	<div class="grid">
+	<div style="display:grid;">
 		{#key step}
 			<div
 				use:focusFirst
-				class="col-start-1 row-start-1 flex flex-col gap-4"
+				style="grid-column:1; grid-row:1; display:flex; flex-direction:column; gap:12px;"
 				in:fly={{ x: 40 * direction, duration: dur(250), delay: dur(150) }}
 				out:fly={{ x: -40 * direction, duration: dur(150) }}
 			>
-				<span>{step}</span>
 				{#if step === STEP.credential}
 					<CredentialStep {form} {errors} />
 				{:else if step === STEP.profile}
@@ -146,31 +130,26 @@
 				{:else}
 					<OverviewStep {form} />
 					{#if serverError}
-						<p class="text-sm text-destructive" role="alert">{serverError}</p>
+						<div class="alert alert-danger" role="alert">{serverError}</div>
 					{/if}
 				{/if}
 			</div>
 		{/key}
 	</div>
 
-	<!-- Navigasi -->
-	<div class="flex gap-2">
+	<div style="display:flex; gap:8px;">
 		{#if step > 0}
-			<Button type="button" variant="outline" onclick={back} disabled={loading}>
-				<ArrowLeft class="size-4" />
-				Kembali
+			<Button type="button" onclick={back} disabled={loading}>
+				← Kembali
 			</Button>
 		{/if}
-		<Button type="submit" class="group ml-auto" disabled={loading}>
+		<Button type="submit" style="margin-left:auto;" disabled={loading}>
 			{#if loading}
-				<Loader2 class="size-4 animate-spin" />
 				Memproses...
 			{:else if isLast}
-				<Check class="size-4" />
-				Daftar
+				✓ Daftar
 			{:else}
-				Lanjut
-				<ArrowRight class="size-4 transition-transform group-hover:translate-x-0.5" />
+				Lanjut →
 			{/if}
 		</Button>
 	</div>
